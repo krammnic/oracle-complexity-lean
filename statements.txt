@@ -1,0 +1,670 @@
+Feasibility.Query.separation {n : ℕ} {r : ℝ} (hn : 0 < n) (hr : 0 < r) (D : ℝ) :
+  ∃ algorithm,
+    Feasibility.Free.Access (fun x => True) algorithm ∧
+      ∀ (S : Set (Feasibility.Free.V (Fin n))) (O : Feasibility.Free.V (Fin n) → Option (Feasibility.Free.V (Fin n))),
+        Feasibility.Free.valid S O →
+          let p := algorithm O;
+          ((∃ u, p.1 = some u ∧ u ∈ S) ∨
+              p.1 = none ∧ ¬∃ z, ‖z‖ ≤ D ∧ ∀ (u : Feasibility.Free.V (Fin n)), ‖u - z‖ ≤ r → u ∈ S) ∧
+            1 + ↑p.2 ≤ Feasibility.Query.upper * (1 + Feasibility.Profile.cost (↑n) (D ^ 2 / r ^ 2))
+Feasibility.Query.lipschitz {n : ℕ} {G δ : ℝ} (hn : 0 < n) (D : ℝ) (hG : 0 ≤ G) (hδ : 0 < δ) :
+  ∃ algorithm,
+    Feasibility.Free.Access (fun q => ‖q‖ ≤ D) algorithm ∧
+      ∀ (f : Feasibility.Free.V (Fin n) → ℝ) (F : Feasibility.Free.V (Fin n) → ℝ × Feasibility.Free.V (Fin n))
+        (y : Feasibility.Free.V (Fin n)),
+        Feasibility.Free.exactOracle f D F →
+          Feasibility.Reductions.Regular f G D →
+            ‖y‖ ≤ D →
+              let p := algorithm F;
+              ‖p.1‖ ≤ D ∧
+                f p.1 - f y ≤ δ ∧
+                  1 + ↑p.2 ≤ Feasibility.Query.upper * (1 + Feasibility.Profile.cost (↑n) ((G * D / δ) ^ 2))
+Feasibility.Query.lipschitz_strong {n : ℕ} {D G μ δ : ℝ} (hn : 0 < n) (hμ : 0 < μ) (hD : 0 < D) (hd : μ * D ≤ G / 2)
+  (hδ : 0 < δ) :
+  ∃ algorithm,
+    Feasibility.Free.Access (fun q => ‖q‖ ≤ D) algorithm ∧
+      ∀ (f : Feasibility.Free.V (Fin n) → ℝ) (F : Feasibility.Free.V (Fin n) → ℝ × Feasibility.Free.V (Fin n))
+        (y : Feasibility.Free.V (Fin n)),
+        Feasibility.Free.exactOracle f D F →
+          Feasibility.Reductions.Regular f G D →
+            ‖y‖ ≤ D →
+              (ConvexOn ℝ {u | ‖u‖ ≤ D} fun u => f u - μ / 2 * ‖u‖ ^ 2) →
+                (∀ (u : Feasibility.Free.V (Fin n)), ‖u‖ ≤ D → f y ≤ f u) →
+                  let p := algorithm F;
+                  ‖p.1‖ ≤ D ∧
+                    f p.1 - f y ≤ δ ∧
+                      1 + ↑p.2 ≤
+                        Feasibility.Query.upper *
+                          (1 + Feasibility.Profile.cost (↑n) (min ((G * D / δ) ^ 2) (G ^ 2 / (μ * δ))))
+Feasibility.Query.smooth {n : ℕ} {D L δ : ℝ} (hn : 0 < n) (o : Feasibility.Query.Space n) (hD : 0 ≤ D) (hL : 0 ≤ L)
+  (hδ : 0 < δ) :
+  ∃ algorithm,
+    Feasibility.Free.Access (fun x => True) algorithm ∧
+      ∀ (f : Feasibility.Query.Space n → ℝ) (g : Feasibility.Query.Space n → Feasibility.Query.Space n)
+        (x : Feasibility.Query.Space n),
+        (∀ (z : Feasibility.Query.Space n), HasFDerivAt f ((innerSL ℝ) (g z)) z) →
+          ConvexOn ℝ Set.univ f →
+            (∀ (z y : Feasibility.Query.Space n), ‖g z - g y‖ ≤ L * ‖z - y‖) →
+              (∀ (z : Feasibility.Query.Space n), f x ≤ f z) →
+                ‖o - x‖ ≤ D →
+                  let p := algorithm (Feasibility.Free.Lift.oracle f g);
+                  f p.1 - f x ≤ δ ∧
+                    1 + ↑p.2 ≤ Feasibility.Query.upper * (1 + Feasibility.Profile.cost (↑n) (D * √(L / δ)))
+Feasibility.Query.smooth_strong {n : ℕ} {D L μ δ : ℝ} (hn : 0 < n) (o : Feasibility.Query.Space n) (hD : 0 ≤ D)
+  (hμ : 0 < μ) (hr : 2 ≤ L / μ) (hδ : 0 < δ) :
+  ∃ algorithm,
+    Feasibility.Free.Access (fun x => True) algorithm ∧
+      ∀ (f : Feasibility.Query.Space n → ℝ) (g : Feasibility.Query.Space n → Feasibility.Query.Space n)
+        (x : Feasibility.Query.Space n),
+        (∀ (z : Feasibility.Query.Space n), HasFDerivAt f ((innerSL ℝ) (g z)) z) →
+          (ConvexOn ℝ Set.univ fun z => f z - μ / 2 * ‖z‖ ^ 2) →
+            (∀ (z y : Feasibility.Query.Space n), ‖g z - g y‖ ≤ L * ‖z - y‖) →
+              (∀ (z : Feasibility.Query.Space n), f x ≤ f z) →
+                ‖o - x‖ ≤ D →
+                  let p := algorithm (Feasibility.Free.Lift.oracle f g);
+                  let b := min ↑n √(L / μ);
+                  f p.1 - f x ≤ δ ∧ 1 + ↑p.2 ≤ Feasibility.Query.upper * (1 + Feasibility.Profile.cost b (D * √(L / δ)))
+Feasibility.Theorem24.separation.{u_1} {n : ℕ} {D r Q : ℝ} {Ω : Type u_1} [MeasurableSpace Ω]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν]
+  {p : Ω → Feasibility.Separation.Program (Feasibility.Screening.Cubes.V n)} (hn : 0 < n) (hD : 0 ≤ D) (hr : 0 < r)
+  (hQ : 0 ≤ Q) (solve : Feasibility.Separation.Solves ν p D r Q) :
+  1 + Feasibility.Profile.cost (↑n) (D ^ 2 / r ^ 2) ≤ 193 * (1 + Q)
+Feasibility.Theorem24.lipschitz.{u_1, u_2} {n : ℕ} {D G δ Q : ℝ} {Ω : Type u_1} {H : Type u_2} [MeasurableSpace Ω]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν]
+  {P :
+    Ω →
+      Feasibility.Disclosure.Simulation.Policy (Feasibility.Screening.Cubes.V n) (ℝ × Feasibility.Screening.Cubes.V n)
+        H}
+  {h : Ω → H} (hn : 0 < n) (hD : 0 ≤ D) (hG : 0 ≤ G) (hδ : 0 < δ) (hQ : 0 ≤ Q)
+  (solve : Feasibility.LipschitzLower.Solves ν P h 0 G D δ Q) :
+  1 + Feasibility.Profile.cost (↑n) ((G * D / δ) ^ 2) ≤ (1 + 2948400 * 65536) * (1 + Q)
+Feasibility.Theorem24.lipschitz_strong.{u_1, u_2} {n : ℕ} {D G δ μ Q : ℝ} {Ω : Type u_1} {H : Type u_2}
+  [MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν]
+  {P :
+    Ω →
+      Feasibility.Disclosure.Simulation.Policy (Feasibility.Screening.Cubes.V n) (ℝ × Feasibility.Screening.Cubes.V n)
+        H}
+  {h : Ω → H} (hn : 0 < n) (hμ : 0 < μ) (hD : 0 < D) (hd : μ * D ≤ G / 2) (hδ : 0 < δ) (hQ : 0 ≤ Q)
+  (solve : Feasibility.LipschitzLower.Solves ν P h μ G D δ Q) :
+  1 + Feasibility.Profile.cost (↑n) (min ((G * D / δ) ^ 2) (G ^ 2 / (μ * δ))) ≤ (1 + 2948400 * 65536) * (1 + Q)
+Feasibility.Theorem24.smooth.{u_1, u_2} {n : ℕ} {D L δ Q : ℝ} {Ω : Type u_1} {H : Type u_2} [MeasurableSpace Ω]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν]
+  {P :
+    Ω →
+      Feasibility.Disclosure.Simulation.Policy (Feasibility.Screening.Cubes.V n) (ℝ × Feasibility.Screening.Cubes.V n)
+        H}
+  {h : Ω → H} (hn : 0 < n) (hD : 0 ≤ D) (hL : 0 ≤ L) (hδ : 0 < δ) (hQ : 0 ≤ Q)
+  (solve : Feasibility.Disclosure.Simulation.SolvesSmooth ν P h Q 0 L D δ) :
+  1 + Feasibility.Profile.cost (↑n) (D * √(L / δ)) ≤ (1 + 2948400 * 2048) * (1 + Q)
+Feasibility.Theorem24.smooth_strong.{u_1, u_2} {n : ℕ} {D L δ μ Q : ℝ} {Ω : Type u_1} {H : Type u_2} [MeasurableSpace Ω]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν]
+  {P :
+    Ω →
+      Feasibility.Disclosure.Simulation.Policy (Feasibility.Screening.Cubes.V n) (ℝ × Feasibility.Screening.Cubes.V n)
+        H}
+  {h : Ω → H} (hn : 0 < n) (hD : 0 ≤ D) (hμ : 0 < μ) (hl : 2 ≤ L / μ) (hδ : 0 < δ) (hQ : 0 ≤ Q)
+  (solve : Feasibility.Disclosure.Simulation.SolvesSmooth ν P h Q μ L D δ) :
+  1 + Feasibility.Profile.cost (min ↑n √(L / μ)) (D * √(L / δ)) ≤ 1000000000000 * (1 + Q)
+Feasibility.Minimax.separation.{u_1} {n : ℕ} {D r : ℝ} {Ω : Type u_1} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (hD : 0 ≤ D) (hr : 0 < r) :
+  Feasibility.Minimax.matchesRate (Feasibility.Minimax.sep ν n D r) (↑n) (D ^ 2 / r ^ 2)
+Feasibility.Minimax.lipschitz.{u_1} {n : ℕ} {D G δ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (hD : 0 ≤ D) (hG : 0 ≤ G) (hδ : 0 < δ) :
+  Feasibility.Minimax.matchesRate (Feasibility.Minimax.lip ν n 0 G D δ) (↑n) ((G * D / δ) ^ 2)
+Feasibility.Minimax.lipschitz_strong.{u_1} {n : ℕ} {D G δ μ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω]
+  (ν : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (hμ : 0 < μ) (hD : 0 < D)
+  (hd : μ * D ≤ G / 2) (hδ : 0 < δ) :
+  Feasibility.Minimax.matchesRate (Feasibility.Minimax.lip ν n μ G D δ) (↑n) (min ((G * D / δ) ^ 2) (G ^ 2 / (μ * δ)))
+Feasibility.Minimax.smooth.{u_1} {n : ℕ} {D L δ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (hD : 0 ≤ D) (hL : 0 ≤ L) (hδ : 0 < δ) :
+  Feasibility.Minimax.matchesRate (Feasibility.Minimax.grad ν n 0 L D δ) (↑n) (D * √(L / δ))
+Feasibility.Minimax.smooth_strong.{u_1} {n : ℕ} {D L δ μ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω]
+  (ν : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (hD : 0 ≤ D) (hμ : 0 < μ)
+  (hr : 2 ≤ L / μ) (hδ : 0 < δ) :
+  Feasibility.Minimax.matchesRate (Feasibility.Minimax.grad ν n μ L D δ) (min ↑n √(L / μ)) (D * √(L / δ))
+Feasibility.Free.box {r R : ℝ} {n : ℕ} {S : Set (Feasibility.Free.V (Fin n))}
+  {O : Feasibility.Free.V (Fin n) → Option (Feasibility.Free.V (Fin n))} (hn : 0 < n) (hr : 0 < r) (hR : r ≤ R)
+  (hO : Feasibility.Free.valid S O) (hbox : ∀ u ∈ S, Feasibility.Separation.Box.inside R u) :
+  let p := Feasibility.Free.decideBall O 0 (Feasibility.Reductions.Box.radius n R r) r;
+  ((∃ u, p.1 = some u ∧ u ∈ S) ∨ p.1 = none ∧ ¬∃ z, ∀ (u : Feasibility.Free.V (Fin n)), ‖u - z‖ ≤ r → u ∈ S) ∧
+    ↑p.2 ≤ (100 * Feasibility.Free.C / Feasibility.Free.gain + 1) * (1 + ↑n * Real.log (1 + ((R - r) / r) ^ 2))
+Feasibility.Free.inexact {d : Type} [Fintype d] [DecidableEq d] {D G δ τ η : ℝ} {y : Feasibility.Free.V d}
+  {f : Feasibility.Free.V d → ℝ} {F : Feasibility.Free.V d → ℝ × Feasibility.Free.V d}
+  (hF : Feasibility.Free.approximate f D τ η F) (hf : Feasibility.Reductions.Regular f G D) (hy : ‖y‖ ≤ D)
+  (hn : 0 < ↑(Fintype.card d)) (hG : 0 ≤ G) (hδ : 0 < δ) :
+  let p := Feasibility.Free.ordinary F D G δ;
+  ‖p.1‖ ≤ D ∧
+    f p.1 - f y ≤ δ + τ + 2 * η ∧
+      ↑p.2 ≤ 4 * Feasibility.Free.factor * (1 + Feasibility.Profile.cost (↑(Fintype.card d)) ((G * D / δ) ^ 2))
+Feasibility.Free.box_solves.{u_1} {n : ℕ} {R r : ℝ} {Ω : Type u_1} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (hr : 0 < r) (hR : r ≤ R) :
+  ∃ p,
+    Feasibility.Separation.Box.Solves ν (fun x => p) R r
+      (Feasibility.Free.factor * (1 + ↑n * Real.log (1 + ((R - r) / r) ^ 2)))
+Feasibility.Free.Lift.near_solves.{u_1} {D L μ δ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (n : ℕ) (hD : 0 ≤ D) (hμ : 0 < μ) (hlt : μ < L) (hδ : 0 < δ) :
+  ∃ t,
+    Feasibility.Disclosure.Simulation.SolvesSmooth ν (fun x => Feasibility.Free.Plan.policy) (fun x => t)
+      (1 + max 0 (Real.log (D * √(L / δ))) / Real.log ((L + μ) / (L - μ))) μ L D δ
+Feasibility.Free.Lift.equal_solves.{u_1} {L δ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (n : ℕ) (D : ℝ) (hL : 0 < L) (hδ : 0 ≤ δ) :
+  ∃ t, Feasibility.Disclosure.Simulation.SolvesSmooth ν (fun x => Feasibility.Free.Plan.policy) (fun x => t) 1 L L D δ
+Feasibility.Free.Values.plain_access {d : Type} [Fintype d] [DecidableEq d] (o : Feasibility.Free.V d) (D L δ : ℝ) :
+  Feasibility.Free.Values.Can d fun f => Feasibility.Free.Values.plain f o D L δ
+Feasibility.Free.Values.smooth {d : Type} [Fintype d] [DecidableEq d] {L δ D : ℝ} {x : Feasibility.Free.V d}
+  {f : Feasibility.Free.V d → ℝ} {G : Feasibility.Free.V d → Feasibility.Free.V d}
+  (hf : ∀ (z : Feasibility.Free.V d), HasFDerivAt f ((innerSL ℝ) (G z)) z) (hc : ConvexOn ℝ Set.univ f)
+  (hg : ∀ (z y : Feasibility.Free.V d), ‖G z - G y‖ ≤ L * ‖z - y‖) (hn : 1 ≤ ↑(Fintype.card d)) (hL : 0 ≤ L)
+  (hδ : 0 < δ) (hmin : ∀ (z : Feasibility.Free.V d), f x ≤ f z) (o : Feasibility.Free.V d) (hD : ‖o - x‖ ≤ D) :
+  let p := Feasibility.Free.Values.plain f o D L δ;
+  f p.1 - f x ≤ δ ∧
+    ↑p.2 ≤
+      Feasibility.Free.Values.scale ↑(Fintype.card d) *
+        (1 + Feasibility.Profile.cost (↑(Fintype.card d)) (D * √(L / δ)))
+Feasibility.Free.Values.strong_access {d : Type} [Fintype d] [DecidableEq d] (o : Feasibility.Free.V d) (D L μ δ : ℝ) :
+  Feasibility.Free.Values.Can d fun f => Feasibility.Free.Values.strong f o D L μ δ
+Feasibility.Free.Values.strong_smooth {d : Type} [Fintype d] [DecidableEq d] {L δ D μ : ℝ} {x : Feasibility.Free.V d}
+  {f : Feasibility.Free.V d → ℝ} {G : Feasibility.Free.V d → Feasibility.Free.V d}
+  (hf : ∀ (z : Feasibility.Free.V d), HasFDerivAt f ((innerSL ℝ) (G z)) z)
+  (hc : ConvexOn ℝ Set.univ fun z => f z - μ / 2 * ‖z‖ ^ 2)
+  (hg : ∀ (z y : Feasibility.Free.V d), ‖G z - G y‖ ≤ L * ‖z - y‖) (hn : 1 ≤ ↑(Fintype.card d)) (hL : 0 < L)
+  (hμ : 0 < μ) (hr : 1 ≤ L / μ) (hδ : 0 < δ) (hmin : ∀ (z : Feasibility.Free.V d), f x ≤ f z) (o : Feasibility.Free.V d)
+  (hD : ‖o - x‖ ≤ D) :
+  let p := Feasibility.Free.Values.strong f o D L μ δ;
+  let b := min ↑(Fintype.card d) √(L / μ);
+  f p.1 - f x ≤ δ ∧
+    ↑p.2 ≤ 20 * Feasibility.Free.Values.scale ↑(Fintype.card d) * (1 + Feasibility.Profile.cost b (D * √(L / δ)))
+Feasibility.Free.Lift.general_ceiling {d ι : Type} [Fintype d] [DecidableEq d] [Fintype ι] {l U A E F L δ D K n : ℝ}
+  {P : Feasibility.Free.Data (d ⊕ Unit) ι} (o x : Feasibility.Free.V d) (b : ℝ)
+  (hs : Feasibility.Free.Lift.Shape P (Feasibility.Endpoint.target o x (b + δ / 2 - E)) l U A E F (2 * L) (δ / 2))
+  (hd : n = ↑(Fintype.card d)) (hδ : 0 < δ) (hL : 0 < L) (hn1 : 1 ≤ n) (hK : 1 ≤ K)
+  (hT : Fintype.card ι ≤ Feasibility.Free.Lift.generalBudget n U A δ K) (hU : U = L * D ^ 2) (hK2 : U = K ^ 2 * δ)
+  (hA : 0 < A) (hl : l = Feasibility.Free.C / (D ^ 2 / n + A / L))
+  (hq : (l * ‖o - x‖ ^ 2 + (b + δ / 2 - E) ^ 2 / U ^ 2) / 2 ≤ l * D ^ 2 / 2 + 2)
+  (hb : P.live (Feasibility.Free.gain * ↑(Feasibility.Free.Lift.generalBudget n U A δ K))) : F ≤ b + δ
+Feasibility.Free.Lift.floor_cap {d ι : Type} [Fintype d] [DecidableEq d] [Fintype ι] {δ : ℝ}
+  {P : Feasibility.Free.Data (d ⊕ Unit) ι} {y : d ⊕ Unit → ℝ} {j N : ℕ} (hb : P.live (Feasibility.Free.gain * ↑j))
+  (hy : P.ok y) (hh : δ / 2 ≤ P.h y) (hv : P.value y < Feasibility.Free.gain * ↑N) :
+  δ / 2 ≤ Feasibility.Free.Lift.ratioLimit N * P.h P.pick
+Feasibility.Free.Lift.variable_access {d : Type} [Fintype d] [DecidableEq d] {l U A : ℝ} (o : Feasibility.Free.V d)
+  (L δ K : ℝ) (hl : 0 < l) (hu : 0 < U) (ha : 0 < A) :
+  Feasibility.Free.Lift.Can d fun O => Feasibility.Free.Lift.variableRun O o L δ K hl hu ha
+Feasibility.Free.Lift.inexact_smooth {d : Type} [Fintype d] [DecidableEq d] {l U A L δ D K τ : ℝ}
+  {f : Feasibility.Free.V d → ℝ} {O : Feasibility.Free.V d → ℝ × Feasibility.Free.V d} (o x : Feasibility.Free.V d)
+  (hl : 0 < l) (hu : 0 < U) (ha : 0 < A) (hn : 1 ≤ ↑(Fintype.card d)) (hδ : 0 < δ) (hL : 0 < L) (hK : 1 ≤ K)
+  (hU : U = L * D ^ 2) (hK2 : U = K ^ 2 * δ) (hA : A ≤ U)
+  (he : l = Feasibility.Free.C / (D ^ 2 / ↑(Fintype.card d) + A / L)) (hc : ConvexOn ℝ Set.univ f)
+  (hr : ∀ (q : Feasibility.Free.V d), Feasibility.Reductions.Error.Reply f q (O q).2 (O q).1 L τ) (hD : ‖o - x‖ ≤ D)
+  (hi : (O o).1 ≤ f x + U / 2)
+  (hgood :
+    Feasibility.Free.Lift.safe O o L δ τ (f x) (Feasibility.Free.Lift.generalBudget (↑(Fintype.card d)) U A δ K)
+        (Feasibility.Free.Lift.start hl hu ⋯) o (O o).1 ∨
+      τ ≤
+        δ ^ 2 /
+          (8 * A *
+            Feasibility.Free.Lift.ratioLimit (Feasibility.Free.Lift.generalBudget (↑(Fintype.card d)) U A δ K))) :
+  let p := Feasibility.Free.Lift.variableRun O o L δ K hl hu ha;
+  f p.1 - f x ≤ δ + τ ∧ p.2 = Feasibility.Free.Lift.generalBudget (↑(Fintype.card d)) U A δ K + 1
+Feasibility.FreeBatch.predictable.{u_1} {d : Type} [Fintype d] [DecidableEq d] {Ω : Type u_1} {D G δ : ℝ} {b : ℕ}
+  {X Y : Feasibility.FreeBatch.Stream d Ω} {ω ν : Ω} {j : ℕ} (h : ∀ i < j, ∀ k < b, X i k ω = Y i k ν)
+  (x : Feasibility.Free.V d) :
+  (j, x) ∈ Feasibility.FreeBatch.trace X b D G δ ω ↔ (j, x) ∈ Feasibility.FreeBatch.trace Y b D G δ ν
+Feasibility.FreeBatch.accuracy.{u_1} {d : Type} [Fintype d] [DecidableEq d] {Ω : Type u_1} {D G δ σ ρ : ℝ} {b T : ℕ}
+  {u : Feasibility.Free.V d} {f : Feasibility.Free.V d → ℝ} {X Z : Feasibility.FreeBatch.Stream d Ω} [MeasurableSpace Ω]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < ↑(Fintype.card d)) (hG : 0 < G)
+  (hδ : 0 < δ) (hd : 0 < D) (ht : δ < G * D) (hy : ‖u‖ ≤ D) (hf : Feasibility.Reductions.Regular f G D) (hρ : 0 < ρ)
+  (hσ : 0 < σ) (hX : ∀ (i j : ℕ), Measurable (X i j)) (hZ : ∀ (i j : ℕ), Measurable (Z i j))
+  (hT : T = Feasibility.FreeBatch.rounds (↑(Fintype.card d)) D G δ) (hb : b = Feasibility.FreeBatch.size T D δ σ ρ)
+  (ho : ∀ᵐ (ω : Ω) ∂ν, Feasibility.FreeBatch.Observed f X Z b D G δ ω)
+  (h : (i : ℕ) → i < T → Feasibility.Batch.History ν (Z i) b σ) :
+  ↑T ≤ 64 * Feasibility.Free.factor * (1 + Feasibility.Profile.cost (↑(Fintype.card d)) ((G * D / δ) ^ 2)) ∧
+    (∀ (ω : Ω), Feasibility.FreeBatch.Bounded 0 T D (Feasibility.FreeBatch.trace X b D G δ ω)) ∧
+      MeasurableSet {ω | Feasibility.FreeBatch.Success f u δ (Feasibility.FreeBatch.trace X b D G δ ω)} ∧
+        1 - ρ ≤ ν.real {ω | Feasibility.FreeBatch.Success f u δ (Feasibility.FreeBatch.trace X b D G δ ω)}
+Feasibility.FreeBatch.stochastic.{u_1} {d : Type} [Fintype d] [DecidableEq d] {Ω : Type u_1} {D G δ σ ρ : ℝ} {b T : ℕ}
+  {u : Feasibility.Free.V d} {f : Feasibility.Free.V d → ℝ} {Z : Feasibility.FreeBatch.Stream d Ω}
+  {g : ℕ → Feasibility.Free.V d → Feasibility.Free.V d} [MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < ↑(Fintype.card d)) (hG : 0 < G) (hδ : 0 < δ) (hd : 0 < D)
+  (ht : δ < G * D) (hy : ‖u‖ ≤ D) (hf : Feasibility.Reductions.Regular f G D) (hρ : 0 < ρ) (hσ : 0 < σ)
+  (hg : ∀ (i : ℕ) (x : Feasibility.Free.V d), ‖x‖ ≤ D → Feasibility.Reductions.Supports f D x (g i x))
+  (hZ : ∀ (i j : ℕ), Measurable (Z i j)) (hT : T = Feasibility.FreeBatch.rounds (↑(Fintype.card d)) D G δ)
+  (hb : b = Feasibility.FreeBatch.size T D δ σ ρ) (h : (i : ℕ) → i < T → Feasibility.Batch.History ν (Z i) b σ) :
+  let L := Feasibility.FreeBatch.trace (Feasibility.FreeBatch.generate g Z b D G δ T) b D G δ;
+  ↑T ≤ 64 * Feasibility.Free.factor * (1 + Feasibility.Profile.cost (↑(Fintype.card d)) ((G * D / δ) ^ 2)) ∧
+    (∀ (ω : Ω), Feasibility.FreeBatch.Bounded 0 T D (L ω) ∧ List.length (L ω) * b ≤ b * T) ∧
+      MeasurableSet {ω | Feasibility.FreeBatch.Success f u δ (L ω)} ∧
+        1 - ρ ≤ ν.real {ω | Feasibility.FreeBatch.Success f u δ (L ω)}
+Feasibility.ScalarTrace.Box.work.{u_1, u_2} {n : ℕ} {R r W : ℝ} {Ω : Type u_1} {S : Type u_2} [MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ]
+  {step : Ω → S → Feasibility.FixedReplay.Action (Feasibility.Separation.E n) S} {start : Ω → S} (hn : 0 < n)
+  (hr : 0 < r) (hR : r ≤ R)
+  (hp : Feasibility.ScalarTrace.Budget μ step start (Feasibility.Separation.Box.inside (R - r)) n r W) (hW : 0 ≤ W) :
+  ↑n + ↑n ^ 2 * Real.log (1 + ((R - r) / r) ^ 2) ≤ 193 * (↑n + W)
+Feasibility.ScalarTrace.Box.precision.{u_1, u_2} {n : ℕ} {R r W : ℝ} {Ω : Type u_1} {S : Type u_2} [MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ]
+  {step : Ω → S → Feasibility.FixedReplay.Action (Feasibility.Separation.E n) S} {start : Ω → S} (hn : 600 ≤ n)
+  (hr : 0 < r) (hR : 3 * r ≤ R)
+  (hp : Feasibility.ScalarTrace.Budget μ step start (Feasibility.Separation.Box.inside (R - r)) n r W) (hW : 0 ≤ W) :
+  ↑n ^ 2 * Real.log (R / r) ≤ 386 * W
+Feasibility.Separation.Box.query_lower.{u_1} {n : ℕ} {R r : ℝ} {Ω : Type u_1} [MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] {Q : ℝ}
+  {p : Ω → Feasibility.Separation.Program (Feasibility.Separation.E n)} (hr : 0 < r) (hR : r ≤ R)
+  (hp : Feasibility.Separation.Box.Solves μ p R r Q) (hQ : 0 ≤ Q) :
+  1 + ↑n * Real.log (1 + ((R - r) / r) ^ 2) ≤ 193 * (1 + Q)
+Feasibility.Disclosure.Simulation.Parameters.average_disclosure.{u_1, u_2} {Ω : Type u_1} {H : Type u_2}
+  [MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν] {m S n k : ℕ}
+  (p : Feasibility.Disclosure.Simulation.Parameters m S)
+  (e : Feasibility.Screening.Cubes.V n ≃ₗᵢ[ℝ] Feasibility.Screening.Cubes.Data.Full m k)
+  (P :
+    Ω →
+      Feasibility.Disclosure.Simulation.Policy (Feasibility.Screening.Cubes.V n) (ℝ × Feasibility.Screening.Cubes.V n)
+        H)
+  (h : Ω → H) (A : Feasibility.Disclosure.Simulation.World m S → Set Ω)
+  (C : Feasibility.Disclosure.Simulation.World m S → Ω → ℝ)
+  (ha : ∀ (θ : Feasibility.Disclosure.Simulation.World m S), MeasurableSet (A θ))
+  (hc : ∀ (θ : Feasibility.Disclosure.Simulation.World m S), MeasureTheory.Integrable (C θ) ν)
+  (hr :
+    ∀ (θ : Feasibility.Disclosure.Simulation.World m S),
+      ∀ᵐ (ω : Ω) ∂ν,
+        Feasibility.Disclosure.Simulation.Outcome (p.ambient e) (P ω) θ (h ω) ((A θ).indicator 1 ω) (C θ ω)) :
+  (∑ θ, ν.real (A θ)) / ↑(Fintype.card (Feasibility.Disclosure.Simulation.World m S)) * ↑m * ↑S ≤
+    30 * (1 + (∑ θ, ∫ (ω : Ω), C θ ω ∂ν) / ↑(Fintype.card (Feasibility.Disclosure.Simulation.World m S)))
+Feasibility.Endpoint.accuracy_of_centered_run.{u_1, u_2} {d : Type u_1} {ι : Type u_2} [Fintype d] [DecidableEq d]
+  [Fintype ι] {lam U L D K C m α δ A n : ℝ} {f : EuclideanSpace ℝ d → ℝ} {x : EuclideanSpace ℝ d} {N : ℕ}
+  (Y : ℕ → EuclideanSpace ℝ d) (B P : ℕ → ℝ) (G : ι → EuclideanSpace ℝ d) (S : Feasibility.Endpoint.State (d ⊕ Unit) ι)
+  (hd : n = ↑(Fintype.card d)) (hδ : 0 < δ) (hL : 0 < L) (hn1 : 1 ≤ n) (hK : 1 ≤ K) (hC1 : 1 ≤ C)
+  (hT : Fintype.card ι ≤ N) (hm : m = n * K / (n + K)) (hα : α = 10 / C) (hU : U = L * D ^ 2) (hK2 : K ^ 2 = U / δ)
+  (hA : A = m * δ) (hlam : lam = C / (D ^ 2 / n + A / L)) (hf : ConvexOn ℝ Set.univ f) (hstart : f (Y 0) = B 0)
+  (hP : 0 ≤ P 0) (hrD : ‖Y 0 - x‖ ≤ D) (hmin : ∀ (z : EuclideanSpace ℝ d), f x ≤ f z)
+  (hupper : ∀ (z : EuclideanSpace ℝ d), f z ≤ f x + L / 2 * ‖z - x‖ ^ 2)
+  (hsteps : ∀ i < N, Feasibility.Smooth.CandidateStep f L (Y i) (B i) (Y (i + 1)) (B (i + 1)))
+  (hgains : ∀ i < N, P i + α ≤ P (i + 1))
+  (hrows :
+    ∀ (i : ι),
+      Feasibility.Endpoint.Saved f L A δ x (G i) (S.ρ i)
+        (S.slackAt (Feasibility.Endpoint.liftedNormals G)
+          (Feasibility.Endpoint.target (Y 0) x (f x + δ / 2 - (B 0 + A))) i))
+  (hvalue : P N = S.value (Feasibility.Determinant.liftedRidge lam U) (Feasibility.Endpoint.liftedNormals G) U A)
+  (hz : S.z = Feasibility.Endpoint.capNormal) (hh : S.h = B N - (B 0 + A + S.X (Sum.inr ())))
+  (hcenter : S.Centered (Feasibility.Determinant.liftedRidge lam U) (Feasibility.Endpoint.liftedNormals G) A)
+  (ha : S.affineAt (Feasibility.Endpoint.target (Y 0) x (f x + δ / 2 - (B 0 + A))) ≤ 0)
+  (hcount : 100 * C / α * (1 + n * Real.log (1 + K / n)) ≤ ↑N) : f (Y N) - f x ≤ δ
+Feasibility.Endpoint.centeredRun.{u_1, u_2, u_3, u_4} {d : Type u_1} {ι : Type u_2} {κ : Type u_3} {τ : Type u_4}
+  [Fintype d] [DecidableEq d] [Fintype ι] [Fintype κ] [Fintype τ] {lam : ℝ} (o x : EuclideanSpace ℝ d) (D r C α : ℝ)
+  (N : ℕ) (S : Feasibility.Endpoint.State d ι) (q a : κ → EuclideanSpace ℝ d) (ρ : κ → ℝ) (active : ι ↪ κ) (P : ℕ → ℝ)
+  (hcount : Fintype.card κ ≤ N) (hρ : ∀ (i : κ), 0 < ρ i) (hstart : 0 ≤ P 0) (hgains : ∀ j < N, P j + α ≤ P (j + 1))
+  (hlam : 0 < lam) (hlam' : lam = C / (D ^ 2 / ↑(Fintype.card d) + r ^ 2))
+  (hX : S.X = (WithLp.equiv 2 ((i : d) → (fun x => ℝ) i)) (x - o)) (hz : S.z = 0) (hh : S.h = 1)
+  (hshift : ∀ (i : ι), S.ρ i = ρ (active i)) (hs : ∀ (i : ι), S.s i = S.ρ i + inner (a (active i)) (x - q (active i)))
+  (hcenter : S.Centered (fun x => lam) (Feasibility.Endpoint.normals (a ∘ ⇑active)) 0)
+  (hvalue : P N = S.value (fun x => lam) (Feasibility.Endpoint.normals (a ∘ ⇑active)) 1 0) (deleted : τ → κ)
+  (refDrop slackDrop : τ → ℝ) (hr : ∀ (i : τ), 0 < refDrop i) (hd : ∀ (i : τ), 0 < slackDrop i)
+  (harchive :
+    ∀ (y : EuclideanSpace ℝ d),
+      S.affineAt ((WithLp.equiv 2 ((i : d) → (fun x => ℝ) i)) (y - o)) =
+        ∑ i,
+          (Feasibility.Endpoint.row 0 (ρ (deleted i)) (refDrop i) (slackDrop i) +
+            Feasibility.Endpoint.slope 0 (refDrop i) (slackDrop i)
+              (ρ (deleted i) + inner (a (deleted i)) (y - q (deleted i))))) :
+  Feasibility.Reductions.Run o D r C α N ι κ
+Feasibility.Determinant.matrix_recenter.{u_1} {d : Type u_1} [Fintype d] [DecidableEq d] :
+  ∃ N,
+    ∀ (e : Feasibility.Progress.Edit) (M K J : Matrix d d ℝ) (X G : ℕ → d → ℝ) (before edited after : ℝ),
+      M.PosDef →
+        K.PosDef →
+          J.PosDef →
+            (∀ (v : d → ℝ), v ⬝ᵥ K.mulVec v ≤ 2 * v ⬝ᵥ M.mulVec v) →
+              (∀ (v : d → ℝ), v ⬝ᵥ M.mulVec v ≤ 4 * v ⬝ᵥ J.mulVec v) →
+                X 0 = 0 →
+                  Feasibility.Determinant.dual K (G 0) ≤
+                      2 * Feasibility.Progress.ξ + Feasibility.Progress.perturbation e →
+                    (∀ i < N, X (i + 1) = X i - (1 / 8) • M⁻¹.mulVec (G i)) →
+                      (∀ i < N,
+                          2 * Feasibility.Determinant.travel M G (i + 1) ≤ 1 / 100 →
+                            ∃ H,
+                              H.IsHermitian ∧
+                                (∀ (v : d → ℝ), Feasibility.Progress.c / 8 * v ⬝ᵥ M.mulVec v ≤ v ⬝ᵥ H.mulVec v) ∧
+                                  (∀ (v : d → ℝ), v ⬝ᵥ H.mulVec v ≤ 8 * v ⬝ᵥ M.mulVec v) ∧
+                                    G (i + 1) = G i - (1 / 8) • H.mulVec (M⁻¹.mulVec (G i))) →
+                        before + Feasibility.Progress.gain e ≤ edited →
+                          edited + X N ⬝ᵥ G 0 ≤ after →
+                            Feasibility.Determinant.primal K (X N) < 1 / 1000 ∧
+                              Feasibility.Determinant.dual J (G N) ≤ Feasibility.Progress.ξ ∧
+                                before + Feasibility.Progress.α ≤ after
+Feasibility.Reductions.Iteration.separation.{u_1} {X : Type u_1} [NormedAddCommGroup X] [InnerProductSpace ℝ X] {r : ℝ}
+  {S : Set X} {O : ℕ → X → Option X} (hO : Feasibility.Reductions.Iteration.Valid S O) (hr : 0 < r) (D : ℝ) :
+  let N := Feasibility.Reductions.Iteration.budget (D ^ 2 / r ^ 2);
+  ((∃ u, (Feasibility.Reductions.Iteration.search O r N).2 = some u ∧ u ∈ S) ∨
+      (Feasibility.Reductions.Iteration.search O r N).2 = none ∧ ¬∃ z, ‖z‖ ≤ D ∧ ∀ (u : X), ‖u - z‖ ≤ r → u ∈ S) ∧
+    ∀ (n : ℝ), 0 < n → D ^ 2 / r ^ 2 ≤ n → ↑N ≤ 1 + 2 * Feasibility.Profile.cost n (D ^ 2 / r ^ 2)
+Feasibility.Reductions.Iteration.lipschitz.{u_1} {X : Type u_1} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+  {D G δ : ℝ} {y : X} {f : X → ℝ} {F : Feasibility.Reductions.Iteration.Oracle X}
+  (hF : Feasibility.Reductions.Iteration.Exact f D F) (hf : Feasibility.Reductions.Regular f G D) (hy : ‖y‖ ≤ D)
+  (hG : 0 < G) (hδ : 0 < δ) (ht : δ < G * D) :
+  let r := δ / (2 * G);
+  let s := Feasibility.Reductions.Iteration.minimize F D r 0 (Feasibility.Reductions.Iteration.budget (D ^ 2 / r ^ 2));
+  ‖s.best‖ ≤ D ∧
+    f s.best - f y ≤ δ ∧
+      ∀ (n : ℝ), 0 < n → (G * D / δ) ^ 2 ≤ n → ↑s.calls ≤ 2 + 8 * Feasibility.Profile.cost n ((G * D / δ) ^ 2)
+Feasibility.Reductions.Restart.short_profile.{u_1} {X : Type u_1} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+  {D G δ μ n : ℝ} {y : X} {f : X → ℝ} {F : Feasibility.Reductions.Iteration.Oracle X}
+  (hF : Feasibility.Reductions.Iteration.Exact f D F) (hf : Feasibility.Reductions.Regular f G D) (hy : ‖y‖ ≤ D)
+  (hc : ConvexOn ℝ {u | ‖u‖ ≤ D} fun u => f u - μ / 2 * ‖u‖ ^ 2) (hmin : ∀ (u : X), ‖u‖ ≤ D → f y ≤ f u) (hμ : 0 < μ)
+  (hG : 0 < G) (hcond : μ * D ≤ G / 2) (hδ : 0 < δ) (hn : 0 < n)
+  (hle : Feasibility.Reductions.Restart.argument D G μ δ ≤ n) :
+  let p := Feasibility.Reductions.Restart.solve F D G μ δ;
+  ‖p.1‖ ≤ D ∧
+    f p.1 - f y ≤ δ ∧ ↑p.2 ≤ 2 + 152 * Feasibility.Profile.cost n (Feasibility.Reductions.Restart.argument D G μ δ)
+Feasibility.Reductions.Acceleration.smooth.{u_1} {X : Type u_1} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+  {D δ L : ℝ} {f : X → ℝ} {G : X → X} (hf : ∀ (x : X), HasFDerivAt f ((innerSL ℝ) (G x)) x) (hc : ConvexOn ℝ Set.univ f)
+  (hL : ∀ (x y : X), ‖G x - G y‖ ≤ L * ‖x - y‖) (hp : 0 < L) (hδ : 0 < δ) (o u : X) (hD : ‖o - u‖ ≤ D) :
+  let K := D * √(L / δ);
+  let N := Feasibility.Reductions.Iteration.budget (2 * K);
+  f (Feasibility.Reductions.Acceleration.run G L o N).1 - f u ≤ δ ∧
+    ∀ (b : ℝ), 0 < b → K ≤ b → ↑N ≤ 1 + 4 * Feasibility.Profile.cost b K
+Feasibility.Reductions.Acceleration.strong.{u_1} {X : Type u_1} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+  {μ L D δ : ℝ} {u : X} {f : X → ℝ} {G : X → X} (hf : ∀ (x : X), HasFDerivAt f ((innerSL ℝ) (G x)) x)
+  (hc : ConvexOn ℝ Set.univ fun x => f x - μ / 2 * ‖x‖ ^ 2) (hL : ∀ (x y : X), ‖G x - G y‖ ≤ L * ‖x - y‖) (hp : 0 < L)
+  (hμ : 0 < μ) (hr : 1 ≤ L / μ) (hmin : ∀ (x : X), f u ≤ f x) (o : X) (hD : ‖o - u‖ ≤ D) (hδ : 0 < δ) :
+  let q := √(L / μ);
+  let K := D * √(L / δ);
+  let p := Feasibility.Reductions.Acceleration.solve G L μ D δ o;
+  f p.1 - f u ≤ δ ∧ ↑p.2 ≤ 1 + 20 * Feasibility.Profile.cost q K
+Feasibility.Woodbury.replace_rows.{u_1, u_2, u_3} {d : Type u_1} {r : Type u_2} [Fintype d] [Fintype r] [DecidableEq r]
+  {q : Type u_3} [Fintype q] [DecidableEq q] [DecidableEq d] {A : Matrix d d ℝ} (hA : Feasibility.Woodbury.Positive A)
+  (B : Matrix r d ℝ) (C : Matrix q d ℝ) {v : r → ℝ} {w : q → ℝ} (hv : ∀ (i : r), 0 ≤ v i) (hw : ∀ (i : q), 0 ≤ w i) :
+  Feasibility.Woodbury.addInverse
+      (Feasibility.Woodbury.dropInverse (Feasibility.Woodbury.weightedGram A B v)⁻¹ (Feasibility.Woodbury.batch B v))
+      (Feasibility.Woodbury.batch C w) =
+    (Feasibility.Woodbury.weightedGram A C w)⁻¹
+Feasibility.Schedule.Trace.scheduled_maintenance {D : ℝ} (T : Feasibility.Schedule.Trace D) {c d : ℝ} (hc : 0 ≤ c)
+  (hd : 1 ≤ d) :
+  ∃ J,
+    (√d ≤ 2 ^ J ∧ 2 ^ J < 2 * √d) ∧
+      (∀ (t : ℕ) (a : ℝ),
+          0 ≤ a →
+            ∀ (x : ℕ → ℝ),
+              T.form t (T.u t) a x / 2 ≤ T.form t (T.estimate J 0 t) a x ∧
+                T.form t (T.estimate J 0 t) a x ≤ 2 * T.form t (T.u t) a x) ∧
+        (∀ j < J,
+            ∀ (t : ℕ),
+              c * d ^ 2 + Feasibility.Schedule.updateCost c d ↑(T.removed (J - (j + 1)) j t) +
+                  Feasibility.Schedule.updateCost c d ↑(T.inserted (J - (j + 1)) j t) ≤
+                2 ^ j *
+                  Feasibility.Schedule.quota j (Feasibility.Schedule.batch (30 * c) d (T.job (J - (j + 1)) j t) j)) ∧
+          Feasibility.Schedule.rebuild (30 * c) d ≤
+              2 ^ J * Feasibility.Schedule.quota J (Feasibility.Schedule.rebuild (30 * c) d) ∧
+            ∀ (u : ℕ),
+              ∑ j ∈ Finset.range J,
+                      Feasibility.Schedule.quota j
+                        (Feasibility.Schedule.batch (30 * c) d
+                          (T.job (J - (j + 1)) j (Feasibility.Schedule.start u (2 ^ j))) j) +
+                    Feasibility.Schedule.quota J (Feasibility.Schedule.rebuild (30 * c) d) +
+                  (↑J + 1) * (30 * c * d) ≤
+                Feasibility.Schedule.constant (30 * c) D * d ^ 2
+Feasibility.Certificates.accuracy.{u_1, u_2, u_3} {X : Type u_1} {ι : Type u_2} {κ : Type u_3} [NormedAddCommGroup X]
+  [InnerProductSpace ℝ X] [Fintype ι] [Fintype κ] {f : X → ℝ} {D : ℝ} {u : X} [Nonempty ι] (b : ι → ℝ) (g x : ι → X)
+  (q : κ → ℝ) (a : κ → X) (hb : ∀ (i : ι), 0 ≤ b i) (hp : 0 < ∑ i, b i) (hq : ∀ (j : κ), 0 ≤ q j)
+  (ha : ∀ (j : κ), ‖a j‖ = 1) (hu : ‖u‖ ≤ D) (hx : ∀ (i : ι), ‖x i‖ ≤ D) (hf : ConvexOn ℝ (Metric.closedBall 0 D) f)
+  (hmin : ∀ (z : X), ‖z‖ ≤ D → f u ≤ f z) (hs : ∀ (i : ι) (z : X), ‖z‖ ≤ D → f (x i) + inner (g i) (z - x i) ≤ f z) :
+  let P := ∑ i, b i;
+  let p := fun i => b i / P;
+  let z := ∑ i, p i • x i;
+  let B := ∑ i, p i * f (x i);
+  ‖z‖ ≤ D ∧
+    B - Feasibility.Certificates.gap D b g x q a / P ≤ f u ∧
+      ∃ k, (∀ (i : ι), f (x k) ≤ f (x i)) ∧ f u ≤ max (f z) (f (x k)) ∧ max (f z) (f (x k)) ≤ B
+Feasibility.Certificates.lifted.{u_1, u_2} {X : Type u_1} {ι : Type u_2} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+  [Fintype ι] {f : X → ℝ} {D : ℝ} {u : X} (b m : ι → ℝ) (g : ι → X) (hb : ∀ (i : ι), 0 ≤ b i) (hp : 0 < ∑ i, b i)
+  {y y₀ : X} {F : ℝ} (hD : ‖u - y₀‖ ≤ D) (hy : f y ≤ F) (hs : ∀ (i : ι), m i + inner (g i) (u - y₀) ≤ f u) :
+  f y - f u ≤ F - (∑ i, b i * m i - D * ‖∑ i, b i • g i‖) / ∑ i, b i
+Feasibility.Inexact.good_query.{u_2, u_3, u_4} {D G δ τ C α : ℝ} {d : Type u_2} {ι : Type u_3} {κ : Type u_4}
+  [Fintype d] [DecidableEq d] [Fintype ι] [Fintype κ] {N : ℕ} {u : EuclideanSpace ℝ d} {F : EuclideanSpace ℝ d → ℝ}
+  (R : Feasibility.Reductions.Run 0 D (δ / (2 * G)) C α N ι κ) (hn : 0 < ↑(Fintype.card d)) (hC : 1 ≤ C)
+  (hα : α = 10 / C) (hG : 0 < G) (hδ : 0 < δ) (ht : δ < G * D) (hy : ‖u‖ ≤ D)
+  (hf : Feasibility.Reductions.Regular F G D) (hrows : ∀ (i : κ), Feasibility.Inexact.Row F D τ (R.q i) (R.a i))
+  (hcount : 400 * C / α * (1 + Feasibility.Profile.cost (↑(Fintype.card d)) ((G * D / δ) ^ 2)) ≤ ↑N) :
+  ∃ i, ‖R.q i‖ ≤ D ∧ F (R.q i) - F u ≤ δ + τ
+Feasibility.Reductions.Error.general_cutoff.{u_1, u_2} {d : Type u_1} {ι : Type u_2} [Fintype d] [DecidableEq d]
+  [Fintype ι] {lam U L D K C α δ A n T : ℝ} (s : ι → ℝ) (G : ι → EuclideanSpace ℝ d) (hn : 0 < n)
+  (hd : ↑(Fintype.card d) = n) (hp : ↑(Fintype.card ι) ≤ T) (hC : 1 ≤ C) (hK : 1 ≤ K) (hδ : 0 < δ) (hL : 0 < L)
+  (hA : 0 < A) (hα : α = 10 / C) (hU : U = K ^ 2 * δ) (hD : U = L * D ^ 2) (hl : lam = C / (D ^ 2 / n + A / L))
+  (hs : ∀ (i : ι), δ / 4 + ‖G i‖ * √(A / (2 * L)) ≤ s i)
+  (hb :
+    α * T ≤
+      lam * D ^ 2 / 2 + 2 + Real.log (2 * K ^ 2) + 2 * A / δ + Feasibility.Determinant.liftedLog lam U s G / 2 + 1) :
+  T < 100 * C / α * (1 + Feasibility.Profile.cost n (U / A) + A / δ + Real.log K)
+Feasibility.Reductions.Error.margin.{u_1} {X : Type u_1} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+  {δ L τ h t θ F v A : ℝ} {y z g q : X} {f : X → ℝ} (hr : Feasibility.Reductions.Error.Reply f q g v L τ) (hL : 0 < L)
+  (hh : 0 < h) (hA : 0 ≤ A) (hθ : θ = h / (h + A)) (ht : h = F - t) (hq : q = (1 - θ) • y + θ • z) (hy : f y ≤ F + τ)
+  (hs : F - v + ‖g‖ ^ 2 / (2 * L) < θ * h / 2) (x : X) (he : A / h * τ ≤ δ / 4) :
+  δ / 4 + ‖g‖ * √(A / (2 * L)) ≤ inner g (z - x) + (f x + δ / 2 - t)
+Feasibility.Reductions.Error.forward_cut.{u_2} {δ L h t θ F A B ε s : ℝ} {ι : Type u_2} [Fintype ι] [DecidableEq ι]
+  {f : EuclideanSpace ℝ ι → ℝ} {G : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} {q x z y o : EuclideanSpace ℝ ι} {D : ℝ}
+  (hf : ∀ (x : EuclideanSpace ℝ ι), HasFDerivAt f ((innerSL ℝ) (G x)) x) (hc : ConvexOn ℝ Set.univ f)
+  (hL : ∀ (x y : EuclideanSpace ℝ ι), ‖G x - G y‖ ≤ L * ‖x - y‖) (hn : 0 < ↑(Fintype.card ι)) (hD : 0 < D)
+  (hx : ‖x - o‖ ≤ D) (hp : 0 < L) (hh : 0 < h) (hA : 0 ≤ A) (hδ : 0 < δ) (hθ : θ = h / (h + A)) (ht : h = F - t)
+  (hq : q = (1 - θ) • y + θ • z) (hy : f y ≤ F) (hB : B = ‖z - q‖ + ‖q - o‖ + D)
+  (hε : ε = min (√(L * θ * δ) / 2) (δ / (8 * B))) (hs : s = 2 * ε / (L * √↑(Fintype.card ι))) :
+  let g := Feasibility.Reductions.Error.forward f q s;
+  F - f (q - (2 * L)⁻¹ • g) < θ * h / 2 → δ / 4 + ‖g‖ * √(A / (2 * L)) ≤ inner g (z - x) + (f x + δ / 2 - t)
+Feasibility.FixedReplay.one_fixed_map.{u_1, u_2} {X : Type u_1} {S : Type u_2} [NormedAddCommGroup X]
+  [InnerProductSpace ℝ X] {step : S → Feasibility.FixedReplay.Action X S} {start : S} {P₀ : Set X} {ε : ℝ}
+  {allowed : X → Prop} {J m q n : ℕ} {Live : ℕ → Set X → Prop} (hε : 0 ≤ ε)
+  (hc : Feasibility.FixedReplay.Correct step start allowed ε) (hinit : Live 0 P₀)
+  (hsurvive : ∀ j ≤ J, ∀ (P : Set X), Live j P → ∃ z ∈ P, allowed z)
+  (hblock : Feasibility.FixedReplay.HardBlocks step ε J m q Live) (hq : m ≤ n * q) :
+  ∃ z O t a b,
+    z ∈ P₀ ∧
+      allowed z ∧
+        Feasibility.FixedReplay.Valid O z ε ∧
+          Feasibility.FixedReplay.Recorded step O start t a b ∧
+            Feasibility.FixedReplay.run step O start (a + b) = (t, a, b) ∧ J * m ≤ a + n * b
+Feasibility.FixedReplay.terminating_cost.{u_1, u_2} {X : Type u_1} {S : Type u_2} [NormedAddCommGroup X]
+  [InnerProductSpace ℝ X] {step : S → Feasibility.FixedReplay.Action X S} {start : S} {P₀ : Set X} {ε : ℝ}
+  {allowed : X → Prop} {J m q n : ℕ} {Live : ℕ → Set X → Prop} (hε : 0 ≤ ε)
+  (hc : Feasibility.FixedReplay.Correct step start allowed ε) (hinit : Live 0 P₀)
+  (hsurvive : ∀ j ≤ J, ∀ (P : Set X), Live j P → ∃ z ∈ P, allowed z)
+  (hblock : Feasibility.FixedReplay.HardBlocks step ε J m q Live) (hq : m ≤ n * q)
+  (hterm :
+    ∀ (z : X),
+      allowed z →
+        ∀ (O : Feasibility.FixedReplay.Table X),
+          Feasibility.FixedReplay.Valid O z ε →
+            ∃ k w, step (Feasibility.FixedReplay.run step O start k).1 = Feasibility.FixedReplay.Action.output w) :
+  ∃ z O k w,
+    z ∈ P₀ ∧
+      allowed z ∧
+        Feasibility.FixedReplay.Valid O z ε ∧
+          step (Feasibility.FixedReplay.run step O start k).1 = Feasibility.FixedReplay.Action.output w ∧
+            ‖w - z‖ ≤ ε ∧ J * m ≤ Feasibility.FixedReplay.charge n (Feasibility.FixedReplay.run step O start k)
+Feasibility.Charges.sum_gates.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure μ] {S k : ℕ} {t q N l : ℝ} (hN : 0 < N) (Q T : Ω → ℝ) (C : Fin S → Ω → ℝ)
+  (P : Fin S → Fin k → Set Ω) (pay : Fin S → Fin k → Ω → ℝ) (hT : MeasureTheory.Integrable T μ)
+  (hQ : MeasureTheory.Integrable Q μ) (hm : ∀ (i : Fin S) (j : Fin k), MeasurableSet (P i j))
+  (hP : ∀ (i : Fin S) (j : Fin k), 1 / 10 ≤ μ.real (P i j)) (hc : ∀ (i : Fin S) (x : Ω), 0 ≤ C i x)
+  (hb : ∀ (i : Fin S) (j : Fin k) (x : Ω), 0 ≤ pay i j x)
+  (hgate : ∀ (i : Fin S) (j : Fin k), ∀ x ∈ P i j, C i x ≤ N → 1 ≤ pay i j x)
+  (hdisj : ∀ (x : Ω), ∑ i, ∑ j, pay i j x ≤ T x / t + (Q x + 1) / q)
+  (hwt : ∀ (x : Ω), ∑ i, C i x ≤ (Q x + 1) / (1 - l ^ 2) + ↑S) :
+  1 / 10 * ↑S * ↑k ≤
+    (∫ (x : Ω), T x ∂μ) / t + (∫ (x : Ω), Q x ∂μ + 1) / q + ↑k / N * ((∫ (x : Ω), Q x ∂μ + 1) / (1 - l ^ 2) + ↑S)
+Feasibility.Separation.Ball.query_lower.{u_2} {n : ℕ} {D Q r : ℝ} {Ω : Type u_2} [MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ]
+  {p : Ω → Feasibility.Separation.Program (Feasibility.Separation.E n)} (hn : 0 < n) (hr : 0 < r) (hD : 0 ≤ D)
+  (hQ : 0 ≤ Q) (hp : Feasibility.Separation.Ball.Solves μ p (fun z => ‖z‖ ≤ D) r Q) :
+  1 + Feasibility.Profile.cost (↑n) (D ^ 2 / r ^ 2) ≤ 193 * (1 + Q)
+Feasibility.Separation.Ball.Box.query_lower.{u_1} {n : ℕ} {R r Q : ℝ} {Ω : Type u_1} [MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ]
+  {p : Ω → Feasibility.Separation.Program (Feasibility.Separation.E n)} (hr : 0 < r) (hR : r ≤ R)
+  (hp : Feasibility.Separation.Ball.Solves μ p (Feasibility.Separation.Box.inside (R - r)) r Q) (hQ : 0 ≤ Q) :
+  1 + ↑n * Real.log (1 + ((R - r) / r) ^ 2) ≤ 193 * (1 + Q)
+Feasibility.Reductions.Box.short {n : ℕ} {R r : ℝ} {S : Set (Feasibility.Separation.E n)}
+  {O : ℕ → Feasibility.Separation.E n → Option (Feasibility.Separation.E n)} (hn : 0 < n) (hr : 0 < r) (hR : r ≤ R)
+  (hu : R ≤ 2 * r) (hO : Feasibility.Reductions.Iteration.Valid S O)
+  (hbox : ∀ u ∈ S, Feasibility.Separation.Box.inside R u) :
+  let N := Feasibility.Reductions.Iteration.budget (Feasibility.Reductions.Box.radius n R r ^ 2 / r ^ 2);
+  ((∃ u, (Feasibility.Reductions.Iteration.search O r N).2 = some u ∧ u ∈ S) ∨
+      (Feasibility.Reductions.Iteration.search O r N).2 = none ∧
+        ¬∃ z, ∀ (u : Feasibility.Separation.E n), ‖u - z‖ ≤ r → u ∈ S) ∧
+    ↑N ≤ 1 + 2 * (↑n * Real.log (1 + ((R - r) / r) ^ 2))
+Feasibility.Reductions.Box.general.{u_1, u_2} {n : ℕ} {R r : ℝ} {S : Set (Feasibility.Separation.E n)} {ι : Type u_1}
+  {κ : Type u_2} [Fintype ι] [Fintype κ] {C α : ℝ} {N : ℕ}
+  (T : Feasibility.Reductions.Run 0 (Feasibility.Reductions.Box.radius n R r) r C α N ι κ) (hn : 0 < n) (hr : 0 < r)
+  (hR : r ≤ R) (hC : 1 ≤ C) (hα : α = 10 / C) (hbox : ∀ u ∈ S, Feasibility.Separation.Box.inside R u)
+  (hrows : ∀ (i : κ), ‖T.a i‖ = 1 ∧ ∀ z ∈ S, 0 ≤ inner (T.a i) (z - T.q i))
+  (hcount : 100 * C / α * (1 + ↑n * Real.log (1 + ((R - r) / r) ^ 2)) ≤ ↑N) :
+  ¬∃ z, ∀ (u : Feasibility.Separation.E n), ‖u - z‖ ≤ r → u ∈ S
+Feasibility.Boundary.query_lower.{u_1, u_2} {n : ℕ} {D μ L δ Q : ℝ} {Ω : Type u_1} {H : Type u_2} [MeasurableSpace Ω]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν]
+  {P :
+    Ω →
+      Feasibility.Disclosure.Simulation.Policy (Feasibility.Screening.Cubes.V n) (ℝ × Feasibility.Screening.Cubes.V n)
+        H}
+  {h : Ω → H} (hn : 0 < n) (hD : 0 ≤ D) (hm : 0 < μ) (hl : μ < L) (hu : L ≤ 2 * μ) (hd : 0 < δ) (hQ : 0 ≤ Q)
+  (solve : Feasibility.Disclosure.Simulation.SolvesSmooth ν P h Q μ L D δ) :
+  1 + max 0 (Real.log (D * √(L / δ))) / Real.log ((L + μ) / (L - μ)) ≤ 462 * (1 + Q)
+Feasibility.Reductions.Near.near.{u_1} {X : Type u_1} [NormedAddCommGroup X] [InnerProductSpace ℝ X] {μ L D δ : ℝ}
+  {u : X} {f : X → ℝ} {G : X → X} (hf : ∀ (x : X), HasFDerivAt f ((innerSL ℝ) (G x)) x)
+  (hc : ConvexOn ℝ Set.univ (Feasibility.Reductions.Near.shift f μ)) (hL : ∀ (x y : X), ‖G x - G y‖ ≤ L * ‖x - y‖)
+  (hμ : 0 < μ) (hlt : μ < L) (hmin : ∀ (x : X), f u ≤ f x) (o : X) (hD : ‖o - u‖ ≤ D) (hδ : 0 < δ) :
+  let K := D * √(L / δ);
+  let N := Feasibility.Reductions.Near.count L μ K;
+  f (Feasibility.Reductions.Near.run G L μ o N) - f u ≤ δ ∧ ↑N ≤ 1 + max 0 (Real.log K) / Real.log ((L + μ) / (L - μ))
+Feasibility.Reductions.Near.equal.{u_1} {X : Type u_1} [NormedAddCommGroup X] [InnerProductSpace ℝ X] {L : ℝ}
+  {f : X → ℝ} {G : X → X} (hf : ∀ (x : X), HasFDerivAt f ((innerSL ℝ) (G x)) x)
+  (hc : ConvexOn ℝ Set.univ (Feasibility.Reductions.Near.shift f L)) (hL : ∀ (x y : X), ‖G x - G y‖ ≤ L * ‖x - y‖)
+  (hp : 0 < L) (x y : X) : f (x - L⁻¹ • G x) ≤ f y
+Feasibility.Reductions.Near.first_accuracy.{u_1} {X : Type u_1} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+  {μ L D K δ : ℝ} {u : X} {f : X → ℝ} {G : X → X} (hf : ∀ (x : X), HasFDerivAt f ((innerSL ℝ) (G x)) x)
+  (hc : ConvexOn ℝ Set.univ (Feasibility.Reductions.Near.shift f μ)) (hL : ∀ (x y : X), ‖G x - G y‖ ≤ L * ‖x - y‖)
+  (hμ : 0 < μ) (hlt : μ < L) (hmin : ∀ (x : X), f u ≤ f x) (o : X) (hD : ‖o - u‖ ≤ D) (hδ : 0 < δ) (hK : 0 ≤ K)
+  (he : K = D * √(L / δ)) :
+  let N := Feasibility.Reductions.Near.first hμ hlt hK;
+  f (Feasibility.Reductions.Near.run G L μ o N) - f u ≤ δ ∧ ↑N ≤ 1 + max 0 (Real.log K) / Real.log ((L + μ) / (L - μ))
+Feasibility.Batch.vector.{u_1} {X : Type u_1} [NormedAddCommGroup X] [InnerProductSpace ℝ X] (u z : X) {a : ℝ}
+  (ha : 0 < a) :
+  Real.cosh (a * ‖u + z‖) ≤
+    Real.cosh (a * ‖u‖) + a * Real.sinh (a * ‖u‖) / ‖u‖ * inner u z +
+      Real.cosh (a * ‖u‖) * (a ^ 2 / 2 * ‖z‖ ^ 2 * Real.exp (a * ‖z‖))
+Feasibility.Batch.one_step.{u_1} {a σ : ℝ} {X : Type u_1} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+  [CompleteSpace X] [MeasurableSpace X] [BorelSpace X] {ν : MeasureTheory.Measure X}
+  [MeasureTheory.IsProbabilityMeasure ν] (ha : 0 < a) (hs : 0 < σ) (h : Feasibility.Batch.Noise ν σ) (u : X) :
+  MeasureTheory.Integrable (fun z => Real.cosh (a * ‖u + z‖)) ν ∧
+    ∫ (z : X), Real.cosh (a * ‖u + z‖) ∂ν ≤ Real.cosh (a * ‖u‖) * Real.exp (a ^ 2 * σ ^ 2)
+Feasibility.Batch.moment_independent.{u_1, u_2} {Ω : Type u_1} {X : Type u_2} [MeasurableSpace Ω] [NormedAddCommGroup X]
+  [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X] {ν : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure ν] {σ a : ℝ} {b : ℕ} (Z : ℕ → Ω → X) (hZ : ∀ (i : ℕ), Measurable (Z i))
+  (hi : ProbabilityTheory.iIndepFun Z ν)
+  (hm :
+    ∀ i < b,
+      ∀ (u : X),
+        MeasureTheory.Integrable (fun z => Real.cosh (a * ‖u + z‖)) (MeasureTheory.Measure.map (Z i) ν) ∧
+          ∫ (z : X), Real.cosh (a * ‖u + z‖) ∂MeasureTheory.Measure.map (Z i) ν ≤
+            Real.cosh (a * ‖u‖) * Real.exp (a ^ 2 * σ ^ 2)) :
+  MeasureTheory.Integrable (fun ω => Real.cosh (a * ‖Feasibility.Batch.partialSum Z b ω‖)) ν ∧
+    ∫ (ω : Ω), Real.cosh (a * ‖Feasibility.Batch.partialSum Z b ω‖) ∂ν ≤ Real.exp (↑b * (a ^ 2 * σ ^ 2))
+Feasibility.Batch.concentration.{u_1, u_2} {Ω : Type u_1} {X : Type u_2} [MeasurableSpace Ω] [NormedAddCommGroup X]
+  [InnerProductSpace ℝ X] [CompleteSpace X] [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν] {σ s : ℝ} {b : ℕ} (Z : ℕ → Ω → X)
+  (hZ : ∀ (j : ℕ), Measurable (Z j)) (hσ : 0 < σ) (hs : 0 < s) (h : Feasibility.Batch.Samples ν Z b σ) :
+  ν.real {ω | ↑b * s ≤ ‖Feasibility.Batch.partialSum Z b ω‖} ≤ 2 * Real.exp (-↑b * s ^ 2 / (4 * σ ^ 2))
+Feasibility.Batch.simultaneous.{u_1, u_2} {Ω : Type u_1} {X : Type u_2} [MeasurableSpace Ω] [NormedAddCommGroup X]
+  [InnerProductSpace ℝ X] [CompleteSpace X] [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν] {σ δ D ρ : ℝ} {b T : ℕ} (Z : Fin T → ℕ → Ω → X)
+  (hZ : ∀ (i : Fin T) (j : ℕ), Measurable (Z i j)) (hT : 0 < T) (hρ : 0 < ρ) (hd : 0 < D) (hσ : 0 < σ) (hδ : 0 < δ)
+  (hb : 64 * σ ^ 2 * D ^ 2 / δ ^ 2 * Real.log (2 * ↑T / ρ) ≤ ↑b)
+  (h : (i : Fin T) → Feasibility.Batch.History ν (Z i) b σ) :
+  ν.real (⋃ i, {ω | ↑b * (δ / (4 * D)) ≤ ‖Feasibility.Batch.partialSum (Z i) b ω‖}) ≤ ρ
+Feasibility.Batch.accuracy.{u_1, u_2, u_3, u_4} {Ω : Type u_1} [MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure ν] {σ δ D ρ G C α : ℝ} {b T : ℕ} {d : Type u_2} {ι : Type u_3} {κ : Type u_4}
+  [Fintype d] [DecidableEq d] [Fintype ι] [Fintype κ] {u : EuclideanSpace ℝ d} {F : EuclideanSpace ℝ d → ℝ}
+  (Z : Fin T → ℕ → Ω → EuclideanSpace ℝ d) (hZ : ∀ (i : Fin T) (j : ℕ), Measurable (Z i j)) (hT : 0 < T) (hρ : 0 < ρ)
+  (hd : 0 < D) (hσ : 0 < σ) (hδ : 0 < δ) (hpos : 0 < b) (hb : 64 * σ ^ 2 * D ^ 2 / δ ^ 2 * Real.log (2 * ↑T / ρ) ≤ ↑b)
+  (h : (i : Fin T) → Feasibility.Batch.History ν (Z i) b σ)
+  (R : Ω → Feasibility.Reductions.Run 0 D (δ / 2 / (2 * G)) C α T ι κ) (hn : 0 < ↑(Fintype.card d)) (hC : 1 ≤ C)
+  (hα : α = 10 / C) (hG : 0 < G) (ht : δ < G * D) (hy : ‖u‖ ≤ D) (hf : Feasibility.Reductions.Regular F G D)
+  (hrows :
+    ∀ (ω : Ω) (j : κ),
+      D < ‖(R ω).q j‖ ∧ (R ω).a j = Feasibility.Reductions.inward ((R ω).q j) ∨
+        ‖(R ω).q j‖ ≤ D ∧
+          ∃ i g,
+            Feasibility.Reductions.Supports F D ((R ω).q j) g ∧
+              (R ω).a j = Feasibility.Reductions.inward (g + (↑b)⁻¹ • Feasibility.Batch.partialSum (Z i) b ω))
+  (hcount : 400 * C / α * (1 + Feasibility.Profile.cost (↑(Fintype.card d)) ((G * D / (δ / 2)) ^ 2)) ≤ ↑T) :
+  ν.real {ω | ¬∃ j, ‖(R ω).q j‖ ≤ D ∧ F ((R ω).q j) - F u ≤ δ} ≤ ρ
+Feasibility.Center.edit.{u_1, u_2, u_3} {d : Type u_1} {ι : Type u_2} {κ : Type u_3} [Fintype d] [DecidableEq d]
+  [Fintype ι] [Fintype κ] {A U : ℝ} {l : d → ℝ} {M : Matrix d d ℝ} (e : Feasibility.Progress.Edit)
+  (O : Feasibility.Endpoint.State d κ) (B : Matrix κ d ℝ) (S : Feasibility.Endpoint.State d ι) (N : Matrix ι d ℝ)
+  (hl : ∀ (j : d), 0 < l j) (hU : 0 < U) (hA : 0 ≤ A)
+  (hm : Feasibility.Center.Model (Feasibility.Center.base S l N A) M) (ho : O.Centered l B A)
+  (hcomp :
+    ∀ (v : d → ℝ),
+      v ⬝ᵥ (Feasibility.Center.base O l B A).mulVec v ≤ 4 * v ⬝ᵥ (Feasibility.Center.base S l N A).mulVec v)
+  (hchange :
+    Feasibility.Determinant.dual (Feasibility.Center.base S l N A)
+        (Feasibility.Center.initial S l N A - Feasibility.Center.initial O l B A) ≤
+      Feasibility.Progress.perturbation e)
+  (hgain : O.value l B U A + Feasibility.Progress.gain e ≤ S.value l N U A) :
+  ∃ T, Feasibility.Center.Result S l N U A M T ∧ O.value l B U A + Feasibility.Progress.α ≤ T.value l N U A
+Feasibility.Edits.Step.run.{u_1, u_2, u_3} {d : Type u_1} {ι : Type u_2} {κ : Type u_3} [Fintype d] [DecidableEq d]
+  [Fintype ι] [Fintype κ] {l : d → ℝ} {U A : ℝ} {O : Feasibility.Endpoint.State d κ} {B : Matrix κ d ℝ}
+  {S : Feasibility.Endpoint.State d ι} {N : Matrix ι d ℝ} (hs : Feasibility.Edits.Step O B S N l U A)
+  (hl : ∀ (j : d), 0 < l j) :
+  ∃ T,
+    Feasibility.Center.Result S l N U A (Feasibility.Center.base S l N A) T ∧
+      O.value l B U A + Feasibility.Progress.α ≤ T.value l N U A
+Feasibility.Edits.Run.comparison.{u_1} {d : Type u_1} [Fintype d] [DecidableEq d] {l : d → ℝ} {U A : ℝ} {v : d → ℝ}
+  {n : ℕ} {ι : Type} [Fintype ι] {S : Feasibility.Endpoint.State d ι} {N : Matrix ι d ℝ} {hl : ∀ (j : d), 0 < l j}
+  {hA : 0 ≤ A} (H : Feasibility.Edits.Run hl U hA v n S N) (hU : 0 < U) (hh : 0 < S.capAt v) :
+  Feasibility.Progress.α * ↑n ≤
+    Feasibility.Endpoint.ridgeSq l v / 2 + Feasibility.Endpoint.cap U A (S.capAt v) +
+        Feasibility.Determinant.volume l (Feasibility.Determinant.slackRows N (S.slackAt N v)) +
+      4 * Feasibility.Progress.ξ ^ 2 / Feasibility.Progress.c
+Feasibility.RandomRank.rank {d r p : ℕ} {b : Fin d → Feasibility.RandomRank.V d}
+  {u : Fin r → Feasibility.RandomRank.V d} {v : Fin d → Fin r → Feasibility.RandomRank.V d}
+  {M : Feasibility.RandomRank.Mat d} {η : ℕ → ℝ} {A : ℕ → Feasibility.RandomRank.Mat d → Feasibility.RandomRank.V p}
+  {φ : ℕ → Fin d → Fin r → Feasibility.RandomRank.V d × Feasibility.RandomRank.V p → ℝ}
+  {DA : ℕ → Feasibility.RandomRank.Mat d →L[ℝ] Feasibility.RandomRank.V p}
+  {Dφ : ℕ → Fin d → Fin r → Feasibility.RandomRank.V d × Feasibility.RandomRank.V p →L[ℝ] ℝ}
+  {DQ : ℕ → Fin d → Fin r → Feasibility.RandomRank.Mat d × Feasibility.RandomRank.V d →L[ℝ] ℝ}
+  (hb : LinearIndependent ℝ b) (hv : ∀ (l : Fin d), LinearIndependent ℝ (v l))
+  (hA : ∀ᶠ (n : ℕ) in Filter.atTop, HasFDerivAt (A n) (DA n) M)
+  (hφ :
+    ∀ᶠ (n : ℕ) in Filter.atTop,
+      ∀ (l : Fin d) (k : Fin r),
+        HasFDerivAt (φ n l k) (Dφ n l k) (Feasibility.RandomRank.observed M (b l) (η n) (u k), A n M))
+  (hQ :
+    ∀ᶠ (n : ℕ) in Filter.atTop,
+      ∀ (l : Fin d) (k : Fin r),
+        HasFDerivAt (Feasibility.RandomRank.mixed (b l) (η n) (A n) (φ n l k)) (DQ n l k) (M, u k))
+  (hm :
+    ∀ (l : Fin d) (k : Fin r),
+      Filter.Tendsto (fun n => η n • Feasibility.RandomRank.matrixGrad (DQ n l k)) Filter.atTop (nhds 0))
+  (hg :
+    ∀ (l : Fin d) (k : Fin r),
+      Filter.Tendsto (fun n => Feasibility.RandomRank.noiseGrad (DQ n l k)) Filter.atTop (nhds (v l k))) :
+  d * r ≤ p
+Feasibility.RandomRank.cancellation {d p : ℕ} {M : Feasibility.RandomRank.Mat d} {b g : Feasibility.RandomRank.V d}
+  {η : ℝ} {A : Feasibility.RandomRank.Mat d → Feasibility.RandomRank.V p}
+  {φ : Feasibility.RandomRank.V d × Feasibility.RandomRank.V p → ℝ}
+  {DA : Feasibility.RandomRank.Mat d →L[ℝ] Feasibility.RandomRank.V p}
+  {Dφ : Feasibility.RandomRank.V d × Feasibility.RandomRank.V p →L[ℝ] ℝ}
+  {DQ : Feasibility.RandomRank.Mat d × Feasibility.RandomRank.V d →L[ℝ] ℝ} (hA : HasFDerivAt A DA M)
+  (hφ : HasFDerivAt φ Dφ (Feasibility.RandomRank.observed M b η g, A M))
+  (hQ : HasFDerivAt (Feasibility.RandomRank.mixed b η A φ) DQ (M, g)) :
+  Feasibility.RandomRank.outer b (Feasibility.RandomRank.noiseGrad DQ) + η • Feasibility.RandomRank.matrixGrad DQ =
+    (Feasibility.RandomRank.influence η DA) (Feasibility.RandomRank.restrict Dφ)
+Feasibility.RandomInfo.event.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure μ] {p : Ω → ℝ} {S : Set Ω} {v : ℝ} (hp : MeasureTheory.Integrable p μ)
+  (hn : ∀ᵐ (x : Ω) ∂μ, 0 ≤ p x) (h1 : ∫ (x : Ω), p x ∂μ = 1)
+  (hi : MeasureTheory.Integrable (fun x => p x * Real.log (p x)) μ) (hS : MeasurableSet S) (hv : 0 < v) (hv' : v < 1)
+  (hm : μ.real S ≤ v) : ∫ (x : Ω) in S, p x ∂μ ≤ (∫ (x : Ω), p x * Real.log (p x) ∂μ + Real.log 2) / Real.log (1 / v)
+Feasibility.RandomInfo.progress.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure μ] {A : ℕ → Set Ω} {J : ℕ} {p : ℝ} (hA : ∀ (i : ℕ), MeasurableSet (A i))
+  (h :
+    ∀ n < J,
+      ∀ j ≤ n,
+        p * μ.real {x | Feasibility.RandomInfo.count A n x = j} ≤
+          μ.real ({x | Feasibility.RandomInfo.count A n x = j} ∩ A n)) :
+  μ.real {x | ↑(Feasibility.RandomInfo.count A J x) < p * ↑J / 2} ≤ Real.exp (-(1 - Real.log 2) * p * ↑J / 2)

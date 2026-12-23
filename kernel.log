@@ -1,0 +1,220 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+checked Feasibility.FreeOraclesAccess
+checked Feasibility.BatchInduction
+checked Feasibility.Certificates
+checked Feasibility.Determinant
+checked Feasibility.CoshVector
+checked Feasibility.Perspective
+checked Feasibility.BatchStep
+checked Feasibility.DeterminantSupport
+checked Feasibility.Profile
+checked Feasibility.Disclosure
+checked Feasibility.RandomGate
+checked Feasibility.Progress
+checked Feasibility.RandomInfo
+checked Feasibility.RandomRank
+checked Feasibility.Averaging
+checked Feasibility.DeterminantRecenter
+checked Feasibility.DeterminantPenalty
+checked Feasibility.Schedule
+checked Feasibility.RandomLimit
+checked Feasibility.Charges
+checked Feasibility.DeterminantEndpoint
+checked Feasibility.Edges
+checked Feasibility.RandomMeasurements
+checked Feasibility.RandomProgress
+checked Feasibility.RandomScan
+checked Feasibility.FirstFailure
+checked Feasibility.Screening
+checked Feasibility.DeterminantCenter
+checked Feasibility.Transcript
+checked Feasibility.SimulationBump
+checked Feasibility.DeterminantState
+checked Feasibility.EditRank
+checked Feasibility.Padding
+checked Feasibility.Uniform
+checked Feasibility.Separation
+checked Feasibility.CenterScalars
+checked Feasibility.EditValue
+checked Feasibility.Woodbury
+checked Feasibility.Simulation
+checked Feasibility.Smooth
+checked Feasibility.CenterMatrix
+checked Feasibility.EditScale
+checked Feasibility.BallSeparation
+checked Feasibility.EditCorrection
+checked Feasibility.SimulationLevels
+checked Feasibility.CenterLocal
+checked Feasibility.SimulationBox
+checked Feasibility.DeterminantSmooth
+checked Feasibility.EditMetric
+checked Feasibility.SimulationSmooth
+checked Feasibility.CenterStep
+checked Feasibility.Reductions
+checked Feasibility.SimulationBoxSmall
+checked Feasibility.CenterDual
+checked Feasibility.DeterminantSeparation
+checked Feasibility.FixedReplay
+checked Feasibility.DeterminantRun
+checked Feasibility.BallBox
+checked Feasibility.CenterLoop
+checked Feasibility.EditGradient
+checked Feasibility.Inexact
+checked Feasibility.LipschitzLower
+checked Feasibility.FreeGap
+checked Feasibility.CenterEdit
+checked Feasibility.ScalarTrace
+checked Feasibility.ReductionsIteration
+checked Feasibility.BatchTail
+checked Feasibility.EditReference
+checked Feasibility.BoxUpper
+checked Feasibility.ScalarBall
+checked Feasibility.Batch
+checked Feasibility.SimulationClass
+checked Feasibility.FreeCenter
+checked Feasibility.EditPost
+checked Feasibility.FreeOraclesPolicy
+checked Feasibility.BatchAccuracy
+checked Feasibility.ReductionsAcceleration
+checked Feasibility.FreeMetric
+checked Feasibility.ReductionsRestart
+checked Feasibility.EditStep
+checked Feasibility.LipschitzClass
+checked Feasibility.FreeInsert
+checked Feasibility.ReductionsError
+checked Feasibility.EditHistory
+checked Feasibility.ReductionsAccelerationRestart
+checked Feasibility.ScalarBox
+checked Feasibility.EditOrder
+checked Feasibility.FreeSearch
+checked Feasibility.FreeCap
+checked Feasibility.ReductionsNear
+checked Feasibility.EditRun
+checked Feasibility.ReductionsStrong
+checked Feasibility.ReductionsErrorValues
+checked Feasibility.FreeStart
+checked Feasibility.FreeBudget
+checked Feasibility.SimulationMean
+checked Feasibility.FreeLift
+checked Feasibility.FreeOracles
+checked Feasibility.SimulationProfile
+checked Feasibility.FreeLoop
+checked Feasibility.FreeLipschitz
+checked Feasibility.FreeOraclesLipschitz
+checked Feasibility.ReductionsErrorBudget
+checked Feasibility.Intervals
+checked Feasibility.Transition
+checked Feasibility.FreeOraclesFinal
+checked Feasibility.SimulationLift
+checked Feasibility.NearIntervals
+checked Feasibility.IntervalCalculus
+checked Feasibility.FreeGeneral
+checked Feasibility.FreeOraclesAudit
+checked Feasibility.IntervalOracle
+checked Feasibility.SimulationBounded
+checked Feasibility.FreeBatchSearch
+checked Feasibility.NearCalculus
+checked Feasibility.FreeSmooth
+checked Feasibility.FreeOraclesSolves
+checked Feasibility.Theorem24
+checked Feasibility.FreeSmoothAccess
+checked Feasibility.FreeBatchRound
+checked Feasibility.NearLift
+checked Feasibility.FreeValuesLoop
+checked Feasibility.FreeSmoothSolves
+checked Feasibility.QueryTheorem
+checked Feasibility.FreeBatch
+checked Feasibility.FreeInexact
+checked Feasibility.FreeValuesAccess
+checked Feasibility.FreeNearSolves
+checked Feasibility.NearOracle
+checked Feasibility.FreeBatchStream
+checked Feasibility.Minimax
+checked Feasibility.Boundary
+checked Feasibility.FreeValues
+checked Feasibility.FreeValuesBlocks
+checked Feasibility.FreeValuesStrong
+checked Feasibility
+Compiled 135 modules plus the aggregate in an empty output directory.
+lean -t0 -DwarningAsError=true Audit.lean
+Checked 2075 imported theorem declarations (including generated declarations).
+Transitive axiom set: [propext, Quot.sound, Classical.choice]
+lean -t0 -DwarningAsError=true Endpoints.lean
+'Feasibility.Theorem24.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Theorem24.lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Theorem24.lipschitz_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Theorem24.smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Theorem24.smooth_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Separation.Box.query_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Disclosure.Simulation.Parameters.average_disclosure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Feasibility.Endpoint.accuracy_of_centered_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Endpoint.centeredRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Determinant.matrix_recenter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Reductions.Iteration.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Reductions.Iteration.lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Reductions.Restart.short_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Reductions.Acceleration.smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Reductions.Acceleration.strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Woodbury.replace_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Schedule.Trace.scheduled_maintenance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Certificates.accuracy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Certificates.lifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Inexact.good_query' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Reductions.Error.general_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Reductions.Error.margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Reductions.Error.forward_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.FixedReplay.one_fixed_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.FixedReplay.terminating_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Charges.sum_gates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Separation.Ball.query_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Separation.Ball.Box.query_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Reductions.Box.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Reductions.Box.general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Boundary.query_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Reductions.Near.near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Reductions.Near.equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Reductions.Near.first_accuracy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Batch.vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Batch.one_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Batch.moment_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Batch.concentration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Batch.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Batch.accuracy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Query.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Query.lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Query.lipschitz_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Query.smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Query.smooth_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Minimax.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Minimax.lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Minimax.lipschitz_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Minimax.smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Minimax.smooth_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.inexact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.box_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Lift.near_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Lift.equal_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Values.plain_access' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Values.smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Values.strong_access' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Values.strong_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.FreeBatch.predictable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.FreeBatch.accuracy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.FreeBatch.stochastic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Center.edit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Edits.Step.run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Edits.Run.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.ScalarTrace.Box.work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.ScalarTrace.Box.precision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.RandomRank.rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.RandomRank.cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.RandomInfo.event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.RandomInfo.progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Lift.general_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Lift.floor_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Lift.variable_access' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Lift.inexact_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+Finite grid output agrees with grid.txt. All checks passed.

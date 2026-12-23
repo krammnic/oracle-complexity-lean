@@ -1,0 +1,56 @@
+\section{Smooth minimization from exact function values}\label{sec:values}
+
+Suppose a query returns only $f(q)$. Arbitrarily small positive difference
+steps are allowed. The lifted search still works because the value at a
+trial point tells us when we can decrease the cap.
+
+\begin{proposition}\label{prop:values}
+Put $S_n=(2J+1)(n+2)$. A deterministic strategy attains gap at most
+$\delta$ using at most $S_n\mathcal B_n(K)$ exact values for a smooth
+convex objective. Under $\mu$-strong convexity with $L\ge\mu>0$, the bound
+is $20S_n\mathcal B_b(K)$ for $b=\min\{n,\sqrt{L/\mu}\}$.
+\end{proposition}
+\begin{proof}
+Use the lifted parameters and budget of Section~\ref{sec:search} with
+$2L,\delta/2$, so the budget parameter is $2K$. Return $o$ if $2K<1$.
+Otherwise initialize with $f(o)$. At the point $q=(1-\theta)y+\theta z$
+of each step, form
+\[
+ B_q=\|z-q\|+\|q-o\|+D,\qquad
+ \epsilon=\min\left\{\frac{\sqrt{L\theta\delta}}2,
+             \frac{\delta}{8B_q}\right\},\qquad
+ s=\frac{2\epsilon}{L\sqrt n}.
+\]
+Query $f(q)$ and $f(q+s e_i)$ for all coordinates. The differences
+$g_i=(f(q+s e_i)-f(q))/s$ give $\|g-\nabla f(q)\|\le Ls\sqrt n/2=\epsilon$.
+One more query gives $f(v)$ for $v=q-g/(2L)$. If $d_0=F-f(v)\ge\theta h/2$,
+decrease $F$ by $\Delta=\theta h/8$ and move $y$ toward $v$ with weight
+$\Delta/d_0$. Convexity preserves $f(y)\le F$.
+
+Otherwise insert $(-g,1)$. Smoothness gives
+$f(v)\le f(q)-\|g\|^2/(4L)+\epsilon^2/(2L)$. The supporting plane
+at $q$ and $\|z-y_*\|\le B_q$ now give
+\begin{align*}
+ g^\top(z-y_*)+f_*-t
+ &\ge h+\frac{f(q)-F}{\theta}-\epsilon B_q\\
+ &\ge \frac h2+\frac{\|g\|^2}{4L\theta}
+       -\frac{\epsilon^2}{2L\theta}-\epsilon B_q
+ \ge \|g\|\sqrt{A/(2L)}-\frac\delta4 .
+\end{align*}
+Thus the point $(y_*,f_*+\delta/2)$ has the required row margins
+for benchmark $f_*+\delta/4$ and tolerance $\delta/2$.
+The last cap is at most $f_*+3\delta/4$. The count follows from
+$1+(n+2)N(n,2K)$ and $C_n(2K)\le2C_n(K)$.
+
+Put $q_0=\sqrt{L/\mu}$. If $q_0\le n$ and $K>q_0$, use
+$\lfloor\log_2(K/q_0)\rfloor+1$ stages. At radius $R$, target
+$\mu R^2/8$. Quadratic growth halves the radius and each stage costs at
+most $S_n(1+\sqrt{8}\,q_0)$. The stage count times $4q_0$ is at most
+$20C_{q_0}(K)$. Otherwise a single convex run suffices, using
+$K\le2C_{q_0}(K)$ when $K\le q_0$.
+\end{proof}
+
+The margin is \texttt{Reductions.Error.forward\_cut}.
+In \texttt{Free.Values}, \texttt{smooth} and \texttt{strong\_smooth}
+prove the guarantees. The decision trees are certified by
+\texttt{plain\_access} and \texttt{strong\_access}.

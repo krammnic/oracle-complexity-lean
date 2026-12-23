@@ -1,0 +1,56 @@
+\section{Formal statements and reproducibility}\label{sec:check}
+
+All proofs in this article are fully formalized in Lean~4.
+Table~\ref{tab:formal} identifies the main statements. The upper proofs
+construct a strategy before quantifying over the objective or target set.
+The inductive predicate \texttt{Free.Access} has a leaf rule of cost
+zero and a query rule of cost one plus the continuation cost. The
+identity with the reported count holds for every oracle, independently
+of the problem assumptions. In particular, a norm test outside the
+Lipschitz domain incurs no objective query. Applying the decision-tree
+rules to the algorithms of Section~\ref{sec:search} and using the stated
+stage bounds yields the common constant in Theorem~\ref{th:main}.
+
+\begin{table}[htbp]
+\caption{Declarations for Theorem~\ref{th:main}. Prefix each entry with
+\texttt{Feasibility.} The upper and lower columns specify separate proofs.}
+\label{tab:formal}
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Problem & Deterministic upper bound & Randomized lower bound\\
+\midrule
+Separation & \texttt{Query.separation} & \texttt{Theorem24.separation}\\
+Lipschitz & \texttt{Query.lipschitz} & \texttt{Theorem24.lipschitz}\\
+Strong Lipschitz & \texttt{Query.lipschitz\_strong} & \texttt{Theorem24.lipschitz\_strong}\\
+Smooth & \texttt{Query.smooth} & \texttt{Theorem24.smooth}\\
+Strong smooth & \texttt{Query.smooth\_strong} & \texttt{Theorem24.smooth\_strong}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The minimax value.}
+Fix an arbitrary probability law on tapes. For each of the five
+instance families tested by the lower bounds, let $\mathcal Q$ be
+the set of nonnegative uniform expected budgets of solvers meeting
+the success specification. A deterministic tree gives a policy
+that ignores its tape. The formal simulation preserves its output and
+count. Thus $\mathcal Q$ is nonempty, and taking the infimum gives
+\[
+  \mathcal B_b(v)/10^{12}\le 1+\inf\mathcal Q
+             \le 201(10^{23}+1)\mathcal B_b(v).
+\]
+In \texttt{Feasibility.Minimax}, the five names agree with those in the table. The proofs allow the
+internal state type to vary with the minimization algorithm.
+
+\paragraph{Reproduction.}
+The source archive includes a build script, a declaration map and an
+audit of transitive axiom dependencies. It uses Lean and Mathlib
+version 4.19.0. The only axioms used are propositional extensionality,
+quotient soundness and classical choice. In particular the center rule
+uses choice. The formal statements are the specifications checked by the
+kernel. The prose provides a guide to those statements and proofs.
+
+\paragraph{Use of AI.}
+AI assisted with the proofs and editing of the manuscript.

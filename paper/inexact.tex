@@ -1,0 +1,67 @@
+\section{An explicit tolerance for inexact smooth replies}\label{sec:inexact}
+
+Consider a convex function with a minimizer $y_*$ within $D$ of the start
+$o$. A fixed oracle at $q$ returns $(v,g)$ satisfying, for all $u$,
+\[
+ 0\le f(u)-v-g^\top(u-q)\le \frac L2\|u-q\|^2+\varepsilon .
+\]
+Here $\varepsilon\ge0$ denotes oracle error, distinct from the numerical
+tolerance in the choice of center. Assume $U=LD^2$, $L>0$, $K\ge1$
+and $0<A\le U$. Use the lifted algorithm of Section~\ref{sec:search}
+with this $A$, substituting the reported pair for the exact value and
+gradient. Initialize $F_0$ with the reported value at $o$ and assume
+$F_0\le f_*+U/2$. This holds in particular for an $L$-smooth objective.
+Set
+\[
+ T=\left\lceil\frac{100C}{\alpha}
+       \bigl(1+C_n(U/A)+A/\delta+\log K\bigr)\right\rceil,\qquad
+ M=2+\frac{1024\alpha T}{c}.
+\]
+
+\begin{proposition}\label{prop:inexact}
+The output after $T+1$ calls has gap at most $\delta+\varepsilon$ if
+$A\varepsilon/h\le\delta/4$ on each insertion with $F>f_*+\delta$.
+A sufficient condition using only public parameters is
+$\varepsilon\le\delta^2/(8AM)$.
+\end{proposition}
+\begin{proof}
+The candidate invariant becomes $f(y)\le F+\varepsilon$. It holds
+initially and is preserved on cap decreases since the oracle upper model
+at $q-g/L$ gives $f(q-g/L)\le F-d_0+\varepsilon$. On an insertion, use
+the lower model at $y$ and $y_*$ to obtain
+\[
+  g^\top(z-y_*)+f_*-t
+  \ge h+\frac{v-F}{\theta}-\frac Ah\varepsilon
+  >\frac h2+\frac{\|g\|^2}{2L\theta}-\frac Ah\varepsilon .
+\]
+The assumed bound implies that at the comparison point the slack
+is at least $\rho_i+\delta/4+\|g_i\|\sqrt{A/(2L)}$.
+
+While $F>f_*+\delta$, write $u$ for the comparison point in the
+translated coordinates. Its cap slack is at least $\delta/2$, and
+$|f_*+\delta/2-F_0-A|\le2U$ because $F\le F_0$.
+With $p\le T$ insertions the determinant contribution there is at most
+\[
+ \frac n2\log\left(1+\frac{2p}{Cn}
+                   \left(1+\frac{U}{nA}\right)\right)
+       +\frac12\log(1+16pK^4).
+\]
+Using $\lambda D^2\le C C_n(U/A)$, cap cost at most
+$\log(2K^2)+2A/\delta$, and the logarithmic estimates of
+Section~\ref{sec:search} gives $\Phi_P(u)<\alpha T$.
+This contradicts progress if the target has not been reached by step $T$.
+
+To check the public tolerance, suppose all previous insertions before the
+target satisfy the required error inequality. The same comparison gives
+$\Phi_P(u)<\alpha T$ already at the current step. Let $x$ be the chosen
+center. Since $\Phi_P(x)\ge0$, Lemma~\ref{lem:free-growth} implies
+$1+D_x(u)\le M$, using the far estimate when $D_x(u)\ge1/2$.
+Hence $\delta/2\le h(u)\le M h(x)$. This proves
+$A\varepsilon/h(x)\le\delta/4$ at the next insertion and closes the
+induction. Once $F\le f_*+\delta$, the candidate invariant and
+monotonicity of $F$ suffice.
+\end{proof}
+Within \texttt{Free.Lift}, the declarations \texttt{general\_compare}
+and \texttt{floor\_cap} prove the two comparison estimates.
+The theorems \texttt{variable\_access} and \texttt{inexact\_smooth}
+check the calls and Proposition~\ref{prop:inexact}.

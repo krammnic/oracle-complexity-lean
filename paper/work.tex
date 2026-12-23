@@ -1,0 +1,46 @@
+\section{A work bound for fixed ball oracles}\label{sec:work}
+
+The box lower bound also applies when each reply specifies the offset
+of a separating halfspace. This requires an additional argument since
+an offset might disclose information about the center. We describe the
+oracle and the cost model explicitly.
+
+Consider an unknown closed ball $B(z,r)$ inside $[-R,R]^n$, $0<r\le R$.
+A fixed map confirms membership and otherwise supplies a closed halfspace
+containing the ball and strictly excluding the query. A tape fixes a
+machine with an arbitrary internal state. It may make an internal transition,
+issue a query, or output a point. Let $T$ count internal transitions and
+$Q'$ count queries. For every center and every valid fixed map, require a measurable event of probability
+at least $2/3$ on which the machine outputs a member after finitely many
+steps. Suppose a nonnegative integrable random variable $B(\omega)$ of
+mean at most $W$ bounds $T+nQ'$ on this event, up to null sets. In particular a bound
+on expected work over all runs suffices.
+
+\begin{theorem}\label{th:work}
+For $W\ge0$ the machine satisfies
+\[
+ n+n^2\log(1+((R-r)/r)^2)\le193(n+W).
+\]
+For $n\ge600$ and $R\ge3r$ it satisfies $n^2\log(R/r)\le386W$.
+\end{theorem}
+\begin{proof}
+Use the nested intervals or the disjoint coordinate blocks of
+Section~\ref{sec:verified-lower}. On the first failed test return
+its entire halfspace. The ball satisfies all tests. If they all pass,
+confirm membership or use a radial supporting halfspace of the ball.
+These rules specify one map for each input before the first query.
+For two inputs differing at a bit, either one run is charged for its
+test, or both inputs fail at an earlier test with the same normal and
+offset. This proves the coupling for the full replies.
+
+Delete finite stretches of internal transitions, stop charging at the
+first membership confirmation and allow one extra test for the final
+output. On successful tapes the number of preceding queries is bounded by
+$\lfloor B(\omega)/n\rfloor$ almost surely. Since $\mathbb E\lfloor B(\omega)/n\rfloor\le W/n$,
+we can apply the edge count with this budget and multiply by $n$. For the second assertion use
+$1+((R-r)/r)^2\ge R/r$ and $\log(R/r)\ge2/3$ to absorb the additive term.
+The two inequalities are \texttt{ScalarTrace.Box.work} and
+\texttt{ScalarTrace.Box.precision}.
+\end{proof}
+The argument charges only for the information in oracle replies.
+It places no restriction on what one internal transition can compute.

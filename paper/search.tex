@@ -1,0 +1,183 @@
+\section{From the potential to oracle algorithms}\label{sec:search}
+
+For the rest of the proof $D$ again denotes a distance bound.
+Let $J=100C/\alpha+1$ and define
+\[
+ N(n,v)=\left\lceil(100C/\alpha)\mathcal B_n(v)\right\rceil
+       \le J\mathcal B_n(v).
+\]
+Our algorithms use the lower bound on $\Phi_P$ after each update to limit
+the total number of unsuccessful steps. The contradiction is obtained at a
+single point that need never be computed.
+
+\subsection{Separation and Lipschitz objectives}
+
+\begin{lemma}[Margin search]\label{lem:margin}
+Start at origin $o$ with no cuts, constant cap and
+$\Lambda=\lambda I$, $\lambda=C/(D^2/n+r^2)$. At each step query $o+x$
+at the selected center $x$. Stop on a zero direction, otherwise insert the
+returned unit direction as in Proposition~\ref{prop:free-progress}.
+There cannot be $T=N(n,D^2/r^2)$ successive unit replies $a_i$ with
+$a_i^\top(u-o-x_i)\ge r$ for the same $u\in B(o,D)$.
+\end{lemma}
+\begin{proof}
+At $u-o$ all slacks are at least $\rho_i+r$, so the logarithmic
+penalties are nonpositive. Write $v=D^2/r^2$. The determinant bound by
+the arithmetic mean of the eigenvalues gives
+\[
+ \alpha T\le \frac{\lambda D^2}{2}
+    +\frac n2\log\left(1+\frac{T}{n\lambda r^2}\right)
+ \le \frac C2 C_n(v)+\frac12\bigl(C_n(v)+T/C\bigr).
+\]
+Indeed $\lambda D^2=Cnv/(n+v)$ and
+$1+T/(n\lambda r^2)\le(1+v/n)(1+T/(Cn))$.
+Since $\alpha=10/C$, this forces $T<N(n,v)$.
+The Lean proofs are \texttt{Free.final\_bound}, \texttt{Free.search\_bound}
+and \texttt{Free.search\_spec}.
+\end{proof}
+
+\paragraph{Separation.}
+Encode membership by the zero direction. If $B(u,r)\subseteq S$, test the
+separator at $u-ra_i$ to get the required margin. Thus we can return the
+first member found or rule out the prescribed ball. In the box variant
+$S\subseteq[-R,R]^n$, $0<r\le R$, every possible center lies within
+$\sqrt n(R-r)$ of zero. Substitution gives at most
+$J[1+n\log(1+((R-r)/r)^2)]$ calls, as proved by \texttt{Free.box}.
+
+\paragraph{Lipschitz minimization.}
+Return zero when $GD\le\delta$. Otherwise put $r=\delta/(2G)$ and
+$z=(1-r/D)y_*$ for a minimizer $y_*$. Then $B(z,r)$ lies in the
+domain and has gap at most $\delta$ everywhere. Outside the domain use
+$-q/\|q\|$ at $q$ without calling the oracle. Inside, save the value
+and use $-g/\|g\|$ for a nonzero subgradient $g$. If every saved point
+has gap greater than $\delta$, each direction separates $B(z,r)$ and a
+zero reply is impossible. Apply Lemma~\ref{lem:margin} with $o=0$.
+The best saved point is therefore accurate. The count is bounded by
+$4J\mathcal B_n((GD/\delta)^2)$.
+
+The same argument permits an absolute error $\eta$ in the values and
+supporting inequalities $f(u)\ge f(q)+g^\top(u-q)-\epsilon$ on the domain.
+It suffices to find a point with gap at most $\delta+\epsilon$, and selection
+by the saved values costs at most $2\eta$ more. No norm bound on a
+boundary subgradient is needed. See \texttt{Free.inexact}.
+
+\paragraph{Strong convexity.}
+For a new origin $o$ with $\|o-y_*\|\le B$ and target $e$, use radius
+$B+e/(2G)$ in the margin search to allow for the inset center.
+Write $V=G^2/(\mu\delta)$. If $\delta\ge\mu D^2$, one call to this
+solver with $B=D$ suffices. Otherwise prepare to accuracy
+$E=\max\{\delta,G^2/(\mu n)\}$. If $E>\mu D^2$ take the origin
+without any preparation. In the remaining case use a decreasing
+sequence $2^j E,\ldots,2E,E$, starting with the largest $j\ge0$
+for which $2^jE\le\mu D^2$. Each stage of accuracy $e$ uses
+$B=\sqrt{4e/\mu}$, valid by quadratic growth after the preceding
+stage. If $E>\delta$, finish with one search from the prepared point
+using $B=\sqrt{2E/\mu}$ and accuracy $\delta$.
+
+The stage costs sum geometrically on the scale $G^2/(\mu e)$.
+When $\delta<\mu D^2$ and $V>n$, the last stage uses a squared radius ratio
+$(1+\sqrt{8}\,V/\sqrt n)^2$, whose profile is bounded by an absolute
+multiple of $1+C_n(V)$. The exact sum in
+\texttt{FreeLipschitz.strongCount} and \texttt{Free.strong\_lipschitz}
+gives the bound $200J\mathcal B_n(\min\{(GD/\delta)^2,V\})$.
+
+\subsection{A lifted search for smooth objectives}
+
+Let $o$ be the initial point and $y_*$ a minimizer. Smoothness and
+stationarity at $y_*$ give $f(o)-f_*\le LD^2/2$. Return $o$ if $K<1$.
+Otherwise take
+\[
+ U=LD^2,\qquad m=\frac{nK}{n+K},\qquad A=m\delta,\qquad
+ \lambda=\frac{C}{D^2/n+A/L},\qquad
+ \Lambda=\operatorname{diag}(\lambda I_n,U^{-2}).
+\]
+Make one initial query and set $y=o$, $F=f(o)$, $E=F+A$.
+Coordinates are measured from $(o,E)$. The current center represents
+an absolute point $(z,t)$ with slack $h=F-t>0$.
+The cap initially has the form in Section~\ref{sec:free-potential}.
+Maintain $f(y)\le F$ throughout. Each of $N(n,K)$ steps uses one query
+at
+\[
+ \theta=\frac h{h+A},\qquad q=(1-\theta)y+\theta z,
+ \qquad g=\nabla f(q),\qquad d_0=F-f(q)+\frac{\|g\|^2}{2L}.
+\]
+
+\paragraph{Decreasing the cap.}
+If $d_0\ge\theta h/2$, set $\Delta=\theta h/8$ and
+$\beta=\Delta/d_0$. Replace $F$ by $F-\Delta$ and $y$ by
+$(1-\beta)y+\beta(q-g/L)$. We have $0<\beta\le1/4$.
+The quadratic upper model gives $f(q-g/L)\le F-d_0$, so convexity
+preserves the candidate invariant. This is precisely the cap decrease
+of Proposition~\ref{prop:free-progress}.
+
+\paragraph{Inserting a cut.}
+Otherwise insert $(-g,1)$ at the center and leave $F,y$ unchanged.
+The supporting inequalities at $y$ and $y_*$ give
+\begin{align*}
+ g^\top(z-y_*)+f_*-t
+ &\ge h+\frac{f(q)-F}{\theta}
+ >\frac h2+\frac{\|g\|^2}{2L\theta}
+ \ge \|g\|\sqrt{A/L}.
+\end{align*}
+Thus at $(y_*,f_*+\delta/2)$ the slack of each inserted row is at least
+$\rho_i+\delta/2+\|g_i\|\sqrt{A/L}$. These are
+\texttt{Smooth.cap\_update} and \texttt{Smooth.insertion\_margin}.
+
+\paragraph{The last cap.}
+Suppose $F>f_*+\delta$ after $T=N(n,K)$ steps. At the comparison point
+the cap slack exceeds $\delta/2$. Its cap cost is at most
+$\log(2K^2)+2m$, and the quadratic cost is bounded by
+$\lambda D^2/2+2$ since $|f_*+\delta/2-E|\le 2U$.
+Write $p\le T$ for the number of inserted rows and $s_i$ for their
+slacks at this point. The diagonal determinant estimate with separate
+spatial and level scales gives
+\begin{align*}
+ V &\le \frac n2\log\left(1+\frac1n
+       \sum_i\frac{\|g_i\|^2}{\lambda s_i^2}\right)
+       +\frac12\log\left(1+\sum_i\frac{U^2}{s_i^2}\right)\\
+ &\le \frac n2\log\left(1+\frac p{Cn}
+          (1+K/n+(K/n)^2)\right)+\frac12\log(1+4pK^4)\\
+ &\le C_n(K)+\frac12\log(1+4CK^4)+T/C .
+\end{align*}
+Here $L/(\lambda A)=(1+K/n+(K/n)^2)/C$. In the last line factor
+out $(1+K/n)^2$ and $1+4CK^4$ inside the respective logarithms.
+The remaining logarithms cost at most $p/(Cn)$ and $p/C$.
+The row penalties are nonpositive. Now
+$\lambda D^2/2\le Cm$, $m\le C_n(K)$ and
+$\log(1+K)\le C_n(K)$. Comparing with the lower bound $\alpha T$
+forces $T<(100C/\alpha)\mathcal B_n(K)$, a contradiction.
+The output $y$ has the required gap.
+
+The determinant estimate is \texttt{Determinant.lifted\_bound}.
+The scalar bounds appear in \texttt{Smooth.comparison\_cutoff}.
+Within \texttt{Free.Lift}, the theorem \texttt{ceiling} applies
+them to the terminal state of the algorithm \texttt{loop}.
+The proof of \texttt{accurate} propagates both invariants from the initial
+state. The theorem \texttt{smooth} includes the first query and the case $L=0$.
+
+\subsection{Strongly convex smooth objectives}
+
+Write $q_0=\sqrt{L/\mu}$. If $n<q_0$, the preceding method already
+has the desired dimension. Otherwise use acceleration. At step $i$,
+set $A_i=i^2/(4L)$, $a=A_{i+1}-A_i$ and
+$q=(A_i y+a z)/A_{i+1}$, starting both vectors at the current origin.
+For $g=\nabla f(q)$ update $y$ to $q-g/L$ and $z$ to $z-ag$.
+The inequality $a^2\le A_{i+1}/L$, the supporting plane and the upper
+model imply that
+\[
+ A_i(f(y)-f_*)+\tfrac12\|z-y_*\|^2
+\]
+does not increase. If $K\le q_0$ use $\lfloor 2K\rfloor+1$ steps.
+Otherwise each block of $\lfloor4q_0\rfloor+1$ steps reduces the distance
+to the minimizer by at least a factor two by quadratic growth. Restart
+both vectors at the last candidate for
+$\lfloor\log_2(K/q_0)\rfloor+1$ blocks in total. The count is at most
+$1+20C_{q_0}(K)$, by \texttt{Reductions.Acceleration.strong}.
+
+When $\mu<L\le2\mu$, a separate argument in
+\texttt{Reductions.Near.first\_accuracy} gives the sharper bound
+$1+\log(\max\{1,K\})/\log((L+\mu)/(L-\mu))$ on the number of gradient steps.
+Indeed a step of size $2/(L+\mu)$ contracts distance by
+$(L-\mu)/(L+\mu)$, and the smooth upper model converts the distance
+to an error bound. At $\mu=L>0$ the point $o-\nabla f(o)/L$ is a
+minimizer by \texttt{Reductions.Near.equal}.

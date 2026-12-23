@@ -1,0 +1,62 @@
+\section{Stochastic subgradient batches}\label{sec:batch}
+
+Consider the Lipschitz problem on $B(0,D)$ with $0<\delta<GD$,
+$\sigma>0$ and $0<\rho<1$. Set
+\[
+ r=\frac{\delta}{8G},\qquad T=N(n,D^2/r^2),\qquad
+ b=\max\left\{1,\left\lceil
+ \frac{64\sigma^2D^2}{\delta^2}\log\frac{2T}{\rho}
+ \right\rceil\right\}.
+\]
+At an in-domain query $x$ in iteration $i$, the batch consists of
+$g_i(x)+Z_{ij}$, $0\le j<b$, where $g_i$ is a fixed choice of supporting
+subgradient. Take measurable noise vectors on a common probability
+space, padding unused slots. For each $i<T$ assume a mixture of
+probability laws reproducing the ambient probability of every measurable
+event. Under almost every component law, each $Z_{ij}$ is centered,
+independent of $\sum_{k<j}Z_{ik}$ and satisfies
+$\mathbb E\exp(\|Z_{ij}\|^2/\sigma^2)\le e$. Conditional laws given the
+past can supply this mixture. Independence across iterations is unnecessary.
+
+\begin{proposition}
+With probability at least $1-\rho$, some queried point has gap at most
+$\delta$. With exact values, the best recorded point achieves this
+guarantee. The search uses at most $bT$ vector samples and
+$T\le64J\mathcal B_n((GD/\delta)^2)$ iterations.
+\end{proposition}
+\begin{proof}
+Write $Z=Z_{ij}$. For $a>0$, set $H(z)=\cosh(a\|z\|)$. By \texttt{Batch.vector},
+\[
+ H(z+Z)\le H(z)+\frac{a\sinh(a\|z\|)}{\|z\|}z^\top Z
+         +\frac{a^2}{2}H(z)\|Z\|^2 e^{a\|Z\|},
+\]
+with zero linear term at $z=0$. Under a component law, centering and
+the exponential moment give
+$\mathbb E H(z+Z)\le H(z)(1+v e^{v/2})\le H(z)e^v$ for $v=a^2\sigma^2$.
+Indeed $a\|Z\|\le(v+t)/2$ for $t=\|Z\|^2/\sigma^2$,
+$t e^{t/2}\le (2/e)e^t$ and $2\sinh(v/2)\ge v$.
+Iteration and Markov's inequality at $a=s/(2\sigma^2)$ bound
+the probability of a batch mean noise of norm at least $s$ by
+$2\exp(-bs^2/(4\sigma^2))$. Average over the components and take a
+union bound at $s=\delta/(4D)$.
+
+Round each batch average to the first point within $\delta/(8D)$
+in a fixed countable dense sequence. With probability at least
+$1-\rho$ the vector error is at most $3\delta/(8D)$ throughout.
+Multiplying by the diameter gives supporting error $3\delta/4$.
+Use the margin search at target $\delta/4$ with the rounded vectors,
+keeping domain cuts unchanged. The inexact argument of
+Section~\ref{sec:search} gives the claim, and
+$C_n(64v)\le64C_n(v)$ gives the count.
+
+Rounding also guarantees measurability. At each finite depth the
+possible rounded histories form a countable set, so every event on
+the list of queries is measurable despite the use of choice for
+centers. The next query depends only on earlier batches.
+\end{proof}
+
+The Lean proof combines \texttt{Batch.simultaneous} with
+\texttt{FreeBatch.deterministic}. The declarations
+\texttt{FreeBatch.predictable} and \texttt{FreeBatch.measurable\_trace}
+justify the adaptive experiment. The full result is
+\texttt{FreeBatch.stochastic}.

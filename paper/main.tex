@@ -1,0 +1,125 @@
+\documentclass{colt2026}
+\usepackage{times,mathtools,booktabs}
+\usepackage{microtype,tikz}
+\title[Oracle Query Complexity across Dimensions in Lean]{Oracle Query Complexity across Dimensions in Lean}
+\coltauthor{\Name{Mark Obozov} and \Name{Alexander Gasnikov}\Email{gasnikov@yandex.ru}\\
+  \addr Innopolis AI Center, Innopolis, Russia\\
+  \addr Corresponding author: Alexander Gasnikov}
+\jmlrproceedings{Preprint}{Preprint}
+\jmlrvolume{}\jmlrpages{}\jmlryear{2026}
+\jmlrworkshop{22 December 2026}
+\hypersetup{pdfauthor={Mark Obozov and Alexander Gasnikov}}
+\hypersetup{pdftitle={Oracle Query Complexity across Dimensions in Lean},bookmarksnumbered=true}
+\setcounter{secnumdepth}{2}
+\counterwithin{theorem}{section}
+\begin{document}
+\maketitle
+\begin{abstract}
+How does dimension affect the number of oracle calls needed for convex optimization?
+We prove matching deterministic upper bounds and randomized lower bounds for
+separation and four classes of convex objectives. For smooth minimization the
+answer, up to absolute factors and an additive one, is
+$b\log(1+D\sqrt{L/\delta}/b)$, where $b=n$ in the convex case and
+$b=\min\{n,\sqrt{L/\mu}\}$ under strong convexity with $L/\mu\ge2$.
+The upper bounds use approximate minimizers of a potential computed from
+the query history. The lower bounds account for all information revealed
+by exact values and gradients. All proofs in this article are fully
+formalized in Lean~4. We count oracle queries and allow unrestricted computation
+between them.
+\end{abstract}
+\begin{keywords}
+Oracle complexity, convex optimization, cutting planes, randomized lower bounds, Lean
+\end{keywords}
+
+\section{Query complexity}
+
+A gradient can specify a useful search direction, reveal the position of a
+constraint, or do both at once. The number of gradients needed to reach a
+given accuracy therefore depends on how much information can be obtained
+from the same coordinates on successive calls. We measure the effect by
+\[
+  C_b(v)=b\log(1+v/b),\qquad \mathcal B_b(v)=1+C_b(v).
+\]
+Here $b>0$, $v\ge0$ and all logarithms are natural. The inequalities
+$bv/(b+v)\le C_b(v)\le v$ show why $v$ gives the scale for $v\le b$.
+At higher precision the logarithm involves the ratio $v/b$.
+We keep the additive one because some tolerances need no queries.
+
+\paragraph{Models.}
+Work in $\mathbb R^n$ with its Euclidean norm, $n\ge1$. Write $B(z,r)$
+for a closed ball. Public parameters include $D\ge0$ and the tolerance.
+In separation a fixed oracle for a convex set $S$ accepts a member $q$
+or supplies a unit vector $a$ with $a^\top(u-q)\ge0$ for every $u\in S$.
+Return a member or correctly rule out every ball $B(z,r)\subseteq S$
+with $\|z\|\le D$, where $r>0$.
+
+For minimization a fixed oracle gives the value and a supporting subgradient
+at each query point. The output must lie in the domain and have value at most
+$f_*+\delta$ for a minimum $f_*$ and $\delta>0$. Lipschitz objectives are
+convex and $G$-Lipschitz on $B(0,D)$, with $G\ge0$. Smooth objectives are
+convex on the whole space with $L$-Lipschitz gradient, $L\ge0$, and have
+a minimizer within $D$ of the supplied start. Strong convexity means
+convexity of $f-\mu\|\cdot\|^2/2$ on the domain. Put $K=D\sqrt{L/\delta}$.
+
+\begin{table}[htbp]
+\caption{The five query profiles. All parameters in a row are known to the algorithm.}
+\label{tab:profiles}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Problem and additional assumptions & $b$ & $v$\\
+\midrule
+Separation & $n$ & $D^2/r^2$\\
+Lipschitz & $n$ & $(GD/\delta)^2$\\
+Lipschitz, $\mu>0$, $0<\mu D\le G/2$ & $n$ & $\min\{(GD/\delta)^2,G^2/(\mu\delta)\}$\\
+Smooth & $n$ & $K$\\
+Smooth, $\mu>0$, $L/\mu\ge2$ & $\min\{n,\sqrt{L/\mu}\}$ & $K$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Uniform query bounds]\label{th:main}
+In each row of Table~\ref{tab:profiles} there is a deterministic adaptive
+strategy whose query count $N$ satisfies
+$1+N\le 201(10^{23}+1)\mathcal B_b(v)$ on every valid instance.
+Conversely, an adaptive randomized solver with success probability at least
+$2/3$ and expected count at most $Q$ on each fixed instance satisfies
+$\mathcal B_b(v)\le 10^{12}(1+Q)$. The constants are conservative.
+\end{theorem}
+
+A deterministic strategy is a decision tree. A leaf outputs a fixed answer,
+and an internal node selects a legal query before reading its reply.
+The reply selects the subtree. We permit arbitrary functions of stored data.
+For randomized algorithms the probability law is on a tape independent
+of the instance. Measurability and integrability concern the experiment
+on each fixed instance. We impose no joint measurability on strategies
+as functions of all possible inputs. We make no arithmetic running-time
+claim for the center selection in Section~\ref{sec:free-potential}.
+
+\paragraph{Context and proof structure.}
+We use the oracle viewpoint of \citet{NY}. Our upper bounds combine
+ideas from acceleration \citep{Nes83} and volumetric and logarithmic
+barriers \citep{Vaidya,LSW}. The lower bounds are related to information
+arguments for nonsmooth optimization \citep{BGP}, randomized oracle
+bounds \citep{DG}, and lower bounds for strongly convex problems \citep{DT}.
+Section~\ref{sec:verified-lower} proves the lower half of
+Theorem~\ref{th:main}. Sections~\ref{sec:free-potential}
+and~\ref{sec:search} prove the upper half.
+The formal proofs use the same five names in two Lean namespaces.
+The constants come directly from the inequalities in the formalization.
+
+\input{lower}
+\input{potential}
+\input{search}
+\input{inexact}
+\input{values}
+\input{batch}
+\input{work}
+\input{correspondence}
+
+\clearpage
+\pdfbookmark[1]{References}{references}
+\begin{thebibliography}{99}
+\input{references}
+\end{thebibliography}
+\end{document}

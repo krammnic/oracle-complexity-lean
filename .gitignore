@@ -1,0 +1,12 @@
+.lake/
+.proofcheck.*/
+*.olean
+*.ilean
+__pycache__/
+*.pyc
+paper/build/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/main.pdf

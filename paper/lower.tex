@@ -1,0 +1,201 @@
+\section{Lower bounds for randomized queries}\label{sec:verified-lower}
+
+Let $Q\ge0$ bound the expected number of queries on each fixed input, with
+success probability at least $2/3$ on each input. For every row of
+Table~\ref{tab:profiles} we prove
+\[
+                  1+C_b(v)\le c(1+Q)
+\]
+with an absolute constant $c$. Here $n\ge1$, $D\ge0$, $r>0$ and
+$\delta>0$. The ordinary Lipschitz and smooth rows allow $G\ge0$ and $L\ge0$, respectively.
+The strongly convex rows require $\mu>0$, with $0<\mu D\le G/2$ for
+Lipschitz objectives and $L/\mu\ge2$ for smooth ones. If the profile
+argument is zero the assertion follows from $Q\ge0$ alone.
+
+The tape has an arbitrary probability law
+independent of the input. Fixing it gives a deterministic rule that may
+retain the entire history. For minimization we require an almost surely
+finite execution ending in a point, a measurable success event and an
+integrable query count on each input. For separation it suffices to
+count calls on successful tapes, assigning zero cost on failures. In both
+proofs we test the proposed output as one extra query.
+
+The Lean declarations in \texttt{Feasibility.Theorem24}, in table order,
+are \texttt{separation}, \texttt{lipschitz}, \texttt{lipschitz\_strong},
+\texttt{smooth} and \texttt{smooth\_strong}. We give the constructions
+and the main estimates below. All further declaration names omit the
+prefix \texttt{Feasibility}.
+
+\subsection{Separation by the first failed test}
+
+Put $v=D^2/r^2$. For $v\ge16$ take $m=\min\{n,\lfloor v/16\rfloor\}$
+and the largest integer $S$ with $m16^S\le v$. In each of $m$ coordinates
+start with an interval of radius $r4^S$ centered at zero. At each of $S$
+levels a bit $u\in\{-1,1\}$ keeps the extreme quarter on side $u$.
+The final midpoints, padded by zeros, give a center of norm at most $D$.
+At a split with midpoint $z$ in coordinate $i$ use the test
+$u(x_i-z)\ge r$. The final center is at least $2r$ on the chosen side,
+so the intersection contains its closed $r$-ball. Inspect tests in a fixed
+order by level and coordinate. Return the unit direction $u e_i$ at
+the first failure and accept if there is none.
+
+Charge each rejection to its failed bit. Couple inputs differing in just
+one bit by using the same tape. Until one run charges this bit, their
+replies are identical rejections, since earlier tests coincide and the
+two tests for this bit cannot both pass. Thus, if both runs succeed, at
+least one pays for this edge of the Boolean cube. The probability of
+joint success is at least $1/3$. Summing over the $mS2^{mS-1}$ edges
+gives $mS\le6(1+Q)$. The choice of $m,S$ gives $C_n(v)\le32mS$
+by $C_n(v)\le v$ when $m<n$ and $v/n<16^{S+1}$ when $m=n$.
+For $v<16$ the additive constant suffices. These steps are
+\texttt{Edges.randomized} and \texttt{Separation.packing}.
+
+The same count holds for the ball itself. After every test passes,
+a point still outside the ball receives the first strictly separating
+direction from a normalized countable dense family. This gives a fixed
+measurable oracle. In a box with $0<r\le R$, put $a=(R-r)/r$. For $a\ge4$ use all $n$
+coordinates with $4^S\le a<4^{S+1}$. For $0<a<4$, form disjoint blocks of
+$k=\lceil4/a^2\rceil$ coordinates with one sign per full block. Set each
+center coordinate in a block to that sign times $R-r$ and unused entries
+to zero. Projection on its normalized all-ones vector has magnitude
+$\sqrt{k}(R-r)\ge2r$. One test per block suffices, and $k\le20/a^2$.
+This yields $1+n\log(1+a^2)\le193(1+Q)$, including $a=0$.
+See \texttt{Separation.Ball.query\_lower} and
+\texttt{Separation.Ball.Box.query\_lower}.
+
+\subsection{Exact values and gradients on nested cubes}
+
+Use $1\le m\le n$ coordinates, adding $\mu\|x_{m+1:n}\|^2/2$ on the rest.
+Take $\mu=0$ in the ordinary convex cases. For $0\le s<S$ set
+$r_s=r_0/64^s$, $a_s=\lambda r_s$, $c_0=0$ and
+$c_{s+1}=c_s-r_su_s/2$. Draw independent fair signs $u_{si}$ and
+independent uniform integers $j_{si}\in\{0,\ldots,64m-1\}$ before the run.
+Write $b_{si}=3/16+j_{si}/(1024m)$ and $H_s(x)=\mu\|x-c_s\|^2/2$
+on the active coordinates. At each level use the private and public scores
+\[
+ H_s(x)+a_s[u_{si}(x_i-c_{si})+b_{si}r_s],\qquad
+ H_s(x)+a_s[\pm(x_i-c_{si})-r_s].
+\]
+Index these scores and the terminal score $H_S$ by $j$. For
+$B=4096m\lambda$ and $\lambda>0$ with $\lambda\ge100\mu m$, use the objective
+\[
+ \max_{p\in\Delta}\sum_j\bigl(p_jh_j(x)-w_jp_j^2/2\bigr),\qquad
+ w_j=64a_s^2/B\text{ at level }s,\quad w_*=0,
+\]
+where $\Delta$ is the probability simplex. The maximizer is unique since
+the penalty is strictly convex in every nonterminal coordinate and
+the sum fixes the terminal weight. All earlier scores are negative
+at $c_S$ and $H_S$ is a global lower bound, so the minimum is zero there.
+
+If $h_j<h_k-w_k$, a transfer of mass from $j$ to $k$ improves any
+choice with $p_j>0$, so $p_j=0$ at the maximum. When $\|x-c_s\|_\infty\ge2r_s$ a public score excludes
+all later levels. At smaller distances any private bracket reaching $3r_s/16$
+has the same effect. Both estimates use $\|c_t-c_s\|_\infty\le32r_s/63$ for $t>s$.
+Inside the cube of radius $2r_{s+1}$ about $c_{s+1}$ the level-$s$
+scores lie below $H_S$. Thus at most two consecutive levels can contribute
+nonzero slopes after subtracting $H_S$. For the residual affine slopes
+$d_j$ at one level the proof bounds
+$\sum_j(d_j^\top z)^2/w_j\le(7B/64)\|z\|^2$.
+Strictly excluded scores stay excluded locally. The simplex optimality
+inequalities bound the squared weighted change in the maximizing weights
+by the inner product of that change with the score displacement.
+Cauchy--Schwarz and the two level estimates bound the change in the
+weighted slope. Applying this bound along a segment gives a
+$(B+\mu)$-Lipschitz gradient, including at ties. Subtracting the common
+quadratic leaves a convex function.
+
+\paragraph{Accounting for absent scores.}
+Fix a tape. The simulator keeps each hidden pair uniform on a support
+$A_i$ of more than $96m$ of its $128m$ possible values. The conditional
+law is a product. At the first unfinished level take the largest hidden
+private bracket $M$ and reveal the pairs within $w_s/a_s=r_s/(64m)$
+of it. For each other pair retain only values strictly below that window,
+revealing the pair if at most $96m$ possibilities remain. The revealed
+maximum fixes all these separate restrictions, preserving the product law.
+
+At most one coordinate wins strictly. Given the others, a nonwinning
+coordinate in the window has at most $17$ possible offsets per sign.
+Hence the expected number directly revealed is at most
+$1+34m/(96m)\le2$. Give a hidden pair credit $4(1-|A_i|/(128m))$ and
+a revealed pair credit one. The total expected fraction removed from
+the other supports, measured against the original uniform law, is at most
+two as well. Indeed replacing one pair by an independent draw from its
+current support makes each removed value a winner or a near tie.
+The expected credit increase per visit is therefore at most $2+4\cdot2=10$.
+
+If $M\ge3r_s/16$, screening determines the exact reply from the visible
+scores alone. Every hidden score outside the window and every future
+score has zero weight, so both the value and the gradient are determined.
+The gap is at least $a_sr_s/8$. Otherwise each surviving
+support excludes one sign, so the entire level is revealed and the
+simulator continues at the same point. Passage at a fresh level requires
+all $m$ signs to disagree with the query displacements. The expected
+number of visits per query is at most $1+\sum_{j\ge0}2^{-mj}\le3$.
+Choose levels with $a_sr_s/8>\delta$. A successful output then requires
+all $mS$ credits. On almost every tape the finitely many inputs have
+a common finite execution bound, so the calculation applies to a finite
+tree. Averaging over tapes yields
+\[
+   p_{\mathrm{ok}}mS\le30(1+\bar Q),\qquad mS\le45(1+Q),
+\]
+where the first inequality uses success and cost averaged over both
+sources of randomness. Lean verifies this inequality as
+\texttt{Disclosure.Simulation.Parameters.average\_disclosure}.
+
+\subsection{Choosing the scales}
+
+In both constructions below take the least $S$ with $4096^S\ge T$.
+For smooth objectives start at zero and put $K=D\sqrt{L/\delta}$,
+$q=\sqrt{L/\mu}$ for $\mu>0$ and $q=\max\{2048,n\}$ otherwise.
+When $\min\{K,q\}\ge2048$, set
+\[
+ m=\min\{n,\lfloor\min\{K,q\}/2048\rfloor\},\qquad
+ r_0=D/\sqrt m,\quad B=L-\mu,\quad T=(K/m)^2/65536.
+\]
+Then $\lambda=B/(4096m)\ge100\mu m$ and $a_0r_0/(8\delta)\ge T$.
+
+For Lipschitz objectives let $v$ be the corresponding table argument.
+When $v\ge65536$ use $\lambda=G/(4r_0)$ and set
+\[
+ m=\min\{n,\lfloor v/65536\rfloor\},\quad
+ T=\min\{\sqrt{v/m}/32,v/(12800m)\},\quad
+ r_0=32\delta T/G.
+\]
+This gives $r_0\sqrt m\le D$, $400\mu m r_0\le G$ and
+$a_0r_0/(8\delta)=T$. Positive smoothing supplies continuous supporting
+gradients. Their difference from $\mu x$ has norm at most $G/2$, so
+$\mu D\le G/2$ gives the required bound on the ball. The lower bound
+even allows queries to this global extension and accepts any point
+meeting the gap target.
+
+In both cases $m$ is within absolute factors of $\min\{b,v\}$,
+$T\ge5$ and $1+v/m\le T^8$, with $v=K$ in the smooth case.
+Thus $C_b(v)=O(mS)$, using $C_b(v)\le v$ for $v<b$ and
+$\log(1+v/b)\le8S\log4096$ otherwise. Bounded $v$ costs only a constant.
+
+\paragraph{Bounded condition numbers.}
+For $\sqrt2\le q\le2048$ take curvature $a=3\mu/2$, radii
+$r_s=D/512^s$ and one active coordinate. Starting from $a\|x\|^2/2$,
+at each level add $2a u_s r_{s+1}r_s\psi((x_1-c_s)/r_s)$
+and put $c_{s+1}=c_s-2u_sr_{s+1}$, with $c_0=0$.
+Use $\psi(t)=t-P(t)+P(-t)$ with
+\[
+ P(t)=7(t-1/2)_+^2-12(t-3/4)_+^2+5(t-1)_+^2.
+\]
+The function $\psi$ equals the identity on $[-1/2,1/2]$, vanishes outside $[-1,1]$ and has $32$-Lipschitz derivative.
+Each new support lies in the preceding linear core, so the derivative
+bounds do not accumulate. The derivative contributed on a nonaffine band
+has Lipschitz constant at most $64a/512=a/8$. On the final interval the
+first derivative equals $a(x_1-c_S)$, so the final center with zero padding
+is a minimizer. At most one of the two possible child intervals can contain a
+query. For the other sign, every deeper perturbation and its derivative
+vanish at that point.
+For $\delta<\mu r_S^2/2$, success forces entry into the final interval,
+and \texttt{Intervals.hidden\_signs} gives $S\le45(1+Q)$.
+Taking $S=\lfloor45(1+Q)\rfloor+1$ therefore gives
+$K\le2q\,512^S$, enough since $1\le b\le2048$.
+For $\mu<L\le2\mu$, use $a=(L+\mu)/2$ and shrink by
+$512(L+\mu)/(L-\mu)$ instead. The separate theorem
+\texttt{Boundary.query\_lower} gives
+$1+\log_+K/\log((L+\mu)/(L-\mu))\le462(1+Q)$, interpreting
+the logarithmic numerator as zero at $K=0$.

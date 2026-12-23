@@ -1,0 +1,153 @@
+\section{A potential for unrestricted computation between queries}\label{sec:free-potential}
+
+We retain every cut and choose each query point by approximately minimizing a
+function of the current data. The quantity that increases at each step is a
+lower bound on this function over its entire domain. To prove the increase,
+we compare the current query point with every possible point in the next
+domain. Close to the query point, the new cut gives a definite determinant
+gain. Farther away, growth of the old potential suffices.
+
+\paragraph{State and choice of center.}
+A state $P$ consists of a positive definite diagonal ridge $\Lambda$, a finite
+list of affine slacks $s_i(x)=b_i+a_i^\top x$ with insertion slacks
+$\rho_i>0$, an affine cap slack $h(x)$ and parameters $U>0$, $A\ge0$.
+Let $\Omega_P$ be the set where all slacks, including $h$, are positive. Put
+\begin{align*}
+ H(x)&=\Lambda+\sum_i\frac{a_i a_i^\top}{s_i(x)^2},
+ & V(x)&=\frac12\log\frac{\det H(x)}{\det\Lambda},\\
+ \Phi_P(x)&=\frac12 x^\top\Lambda x+V(x)
+    +c\sum_i\log\frac{\rho_i}{s_i(x)}
+    +\mathcal R(h(x)),
+ & \mathcal R(s)&=\log\frac{U}{s}+\frac{A}{s}.
+\end{align*}
+The uncapped case takes $h\equiv U=1$ and $A=0$. Throughout this section use
+\[
+ c=10^{-6},\qquad \tau=10^{-12},\qquad
+ \alpha=10^{-10}=10/C,\qquad C=10^{11}.
+\]
+Call $P$ \emph{live at $B$} if $\Omega_P$ is nonempty and $\Phi_P\ge B$
+there. For such a state, choose $x\in\Omega_P$ satisfying
+\begin{equation}\label{eq:free-good}
+ \Phi_P(x)\le \Phi_P(y)+\tau\qquad(y\in\Omega_P).
+\end{equation}
+This follows from the definition of the infimum. Fixing a choice for each
+state makes the rule deterministic. The rule uses only the stored data and
+we place no bound on the computation of $x$.
+
+\paragraph{Growth away from the center.}
+For $y\in\Omega_P$ write $D=D_x(y)$, where
+\begin{align*}
+ D^2
+ &= (y-x)^\top H(x)(y-x)+\left(\frac{h(y)}{h(x)}-1\right)^2\\
+ &= (y-x)^\top\Lambda(y-x)+
+    \sum_i\left(\frac{s_i(y)}{s_i(x)}-1\right)^2+
+    \left(\frac{h(y)}{h(x)}-1\right)^2 .
+\end{align*}
+In particular, $D$ controls each relative slack change separately.
+\begin{lemma}\label{lem:free-growth}
+For every $x$ satisfying \eqref{eq:free-good} and every $y\in\Omega_P$,
+\begin{equation}\label{eq:free-growth}
+ \Phi_P(x)+\frac{c}{64}\frac{D^2}{2+D}
+ \le \Phi_P(y)+\tau(2+D).
+\end{equation}
+For $D\ge1/2$ this implies
+$\Phi_P(y)\ge\Phi_P(x)+\alpha+cD/1024$.
+\end{lemma}
+\begin{proof}
+Set $p=1/(2+D)$ and $z=(1-p)x+py$. Each slack has values $s,t,r$ at
+$x,y,z$, respectively, with $r=(1-p)s+pt$ and $s/2\le r\le 2s$.
+The key scalar inequality is
+\[
+ \log r-(1-p)\log s-p\log t\ge
+ \frac{p^2}{64}\left(\frac{t}{s}-1\right)^2 .
+\]
+Indeed, the left side equals $(1-p)g(s/r)+p g(t/r)$ for
+$g(u)=u-1-\log u$. This function is nonnegative, and
+$g(u)\ge(u-1)^2/8$ on $(0,2]$ since $g''(u)\ge1/4$ there.
+Now use $1-p\ge1/2$ and $|s/r-1|=p|t-s|/r$.
+
+For the determinant term, at any $w\in\Omega_P$ we have
+\[
+ V(w)-V(z)\ge\sum_i\sigma_i(z)\log\frac{s_i(z)}{s_i(w)},\qquad
+ \sigma_i(z)=\frac{a_i^\top H(z)^{-1}a_i}{s_i(z)^2}\ge0 .
+\]
+To see this, choose $Q$ with $Q^\top H(z)Q=I$ and $Q^\top H(w)Q$
+diagonal. For each column $q$ of $Q$, the corresponding diagonal entry
+is a weighted average of $1$ and the ratios $s_i(z)^2/s_i(w)^2$, with
+weights $q^\top\Lambda q$ and $(a_i^\top q)^2/s_i(z)^2$. Apply concavity
+of the logarithm and sum over columns, using $QQ^\top=H(z)^{-1}$.
+Taking $w=x,y$ with weights $1-p,p$ shows that the determinant term
+has nonnegative convexity gap.
+
+The scalar inequality applies to each logarithmic penalty and to the cap
+logarithm. The inverse term $A/h$ is convex. The quadratic term contributes
+exactly $p(1-p)(y-x)^\top\Lambda(y-x)/2$ to the gap. Since $c\le1$,
+\[
+ \Phi_P(z)+\frac{cp^2}{64}D^2
+ \le (1-p)\Phi_P(x)+p\Phi_P(y).
+\]
+Substitute $\Phi_P(z)\ge\Phi_P(x)-\tau$ and divide by $p$.
+For the last assertion, multiplying by $2+D$ reduces the required estimate to
+$(\alpha+cD/1024)(2+D)+\tau(2+D)^2\le cD^2/64$.
+It follows by substituting the constants and using $2+D\le5D$ and $1\le2D$.
+\end{proof}
+
+\begin{proposition}[Progress of the lower bound]\label{prop:free-progress}
+Let $P$ be live at $B$ and choose $x$ by \eqref{eq:free-good}.
+Either of the following updates produces a state $P_+$ live at $B+\alpha$.
+\begin{enumerate}
+\item For any $a\ne0$, append a row with
+$\rho=1024\sqrt{a^\top H(x)^{-1}a}$ and slack
+$s_{\mathrm{new}}(y)=\rho+a^\top(y-x)$.
+\item Decrease the cap by replacing $h(y)$ with $h(y)-q$ everywhere,
+where $q=h(x)^2/(8(h(x)+A))$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The point $x$ remains in the domain in both cases, since $\rho>0$ and
+$q\le h(x)/8$. Fix $y\in\Omega_{P_+}\subseteq\Omega_P$. We prove
+$\Phi_{P_+}(y)\ge\Phi_P(x)+\alpha$.
+
+\textbf{Insertion.}
+Write $t=s_{\mathrm{new}}(y)>0$. The determinant lemma gives the exact difference
+\[
+ \Phi_{P_+}(y)-\Phi_P(y)=
+ \frac12\log\left(1+\frac{a^\top H(y)^{-1}a}{t^2}\right)-c\log(t/\rho).
+\]
+Cauchy--Schwarz in the metric $H(x)$ gives
+$\log(t/\rho)\le t/\rho-1\le D/1024$.
+For $D\ge1/2$, Lemma~\ref{lem:free-growth} now suffices.
+For $D\le1/2$, every old slack satisfies $s_i(y)\ge s_i(x)/2$,
+so $H(y)\preceq4H(x)$. Also $t\le2\rho$. Hence
+$t\le4096\sqrt{a^\top H(y)^{-1}a}$, and the determinant gain is at least
+$\tfrac12\log(1+4096^{-2})\ge10^{-8}$.
+By \eqref{eq:free-good}, the net gain over $\Phi_P(x)$ is at least
+$10^{-8}-c/2048-\tau\ge\alpha$.
+
+\textbf{Cap decrease.}
+Put $u=h(x)$ and $s=h(y)>q$. Convexity yields
+\[
+ \mathcal R(s-q)-\mathcal R(s)\ge q(1/s+A/s^2)\ge0 .
+\]
+For $D\ge1/2$, apply Lemma~\ref{lem:free-growth} again.
+Otherwise $s\le2u$, so the increase is at least
+$u^2(1/(2u)+A/(4u^2))/(8(u+A))\ge1/32$.
+Equation~\eqref{eq:free-good} finishes the proof.
+\end{proof}
+
+Thus from a state live at zero, after $k$ updates every point of the
+remaining domain has potential at least $k\alpha$ and the next center exists.
+The empty uncapped state is live at zero. For an empty lifted state with
+last coordinate $t$, cap slack $-A-t$ and vertical ridge $1/U^2$, the same
+holds. Indeed $t=-A-1$ gives a feasible height, and
+$\log(U/h)\ge 1-h/U\ge1+t/U$ gives
+$t^2/(2U^2)+\mathcal R(h)\ge(1+t/U)^2/2+1/2$.
+
+\paragraph{Lean correspondence.}
+In \texttt{Feasibility.Free}, the constants $c,\tau,\alpha,C$ are
+\texttt{penalty}, \texttt{tol}, \texttt{gain}, \texttt{C}.
+The scalar and determinant estimates are \texttt{scalar\_gap} and
+\texttt{barrier\_gap}. Within \texttt{Data}, the center rule and its
+guarantee are \texttt{pick} and \texttt{picked}. The two proofs use
+\texttt{growth}, \texttt{charge}, \texttt{insert\_gain} and
+\texttt{decrease\_gain}. The lower bound invariant is \texttt{live}.
