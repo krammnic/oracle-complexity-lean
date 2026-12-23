@@ -1,143 +1,325 @@
 Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
-checked Feasibility.FreeOraclesAccess
-checked Feasibility.BatchInduction
 checked Feasibility.Certificates
+checked Feasibility.BatchInduction
 checked Feasibility.Determinant
 checked Feasibility.CoshVector
-checked Feasibility.Perspective
-checked Feasibility.BatchStep
+checked Feasibility.FreeOraclesAccess
+checked Feasibility.GateContinuation
+checked Feasibility.GateScalar
 checked Feasibility.DeterminantSupport
-checked Feasibility.Profile
+checked Feasibility.BatchStep
+checked Feasibility.MeasureLipTypes
 checked Feasibility.Disclosure
+checked Feasibility.GateCircuit
+checked Feasibility.BlockWitness
+checked Feasibility.GateBaire
+checked Feasibility.Averaging
+checked Feasibility.Perspective
+checked Feasibility.BlockComponents
+checked Feasibility.BlockProbability
+checked Feasibility.Profile
+checked Feasibility.GridRoots
+checked Feasibility.Edges
+checked Feasibility.Charges
+checked Feasibility.BlockBounds
 checked Feasibility.RandomGate
 checked Feasibility.Progress
-checked Feasibility.RandomInfo
-checked Feasibility.RandomRank
-checked Feasibility.Averaging
-checked Feasibility.DeterminantRecenter
-checked Feasibility.DeterminantPenalty
-checked Feasibility.Schedule
-checked Feasibility.RandomLimit
-checked Feasibility.Charges
-checked Feasibility.DeterminantEndpoint
-checked Feasibility.Edges
-checked Feasibility.RandomMeasurements
-checked Feasibility.RandomProgress
-checked Feasibility.RandomScan
 checked Feasibility.FirstFailure
-checked Feasibility.Screening
+checked Feasibility.GridEnergy
+checked Feasibility.RandomInfo
+checked Feasibility.GateDegree
+checked Feasibility.DeterminantRecenter
+checked Feasibility.RandomRank
+checked Feasibility.DeterminantPenalty
+checked Feasibility.GridFaces
+checked Feasibility.GateSigns
+checked Feasibility.RandomLimit
+checked Feasibility.RandomProgress
+checked Feasibility.DeterminantEndpoint
+checked Feasibility.RandomScan
+checked Feasibility.GridCount
+checked Feasibility.RandomMeasurements
+checked Feasibility.BlockSampling
+checked Feasibility.GridGeneric
 checked Feasibility.DeterminantCenter
-checked Feasibility.Transcript
-checked Feasibility.SimulationBump
+checked Feasibility.BlockTrials
 checked Feasibility.DeterminantState
-checked Feasibility.EditRank
-checked Feasibility.Padding
-checked Feasibility.Uniform
+checked Feasibility.GridCover
+checked Feasibility.Schedule
 checked Feasibility.Separation
+checked Feasibility.EditRank
+checked Feasibility.Screening
+checked Feasibility.BlockReduction
 checked Feasibility.CenterScalars
-checked Feasibility.EditValue
-checked Feasibility.Woodbury
-checked Feasibility.Simulation
-checked Feasibility.Smooth
-checked Feasibility.CenterMatrix
-checked Feasibility.EditScale
+checked Feasibility.SimulationBump
 checked Feasibility.BallSeparation
-checked Feasibility.EditCorrection
-checked Feasibility.SimulationLevels
+checked Feasibility.BlockLines
+checked Feasibility.CenterMatrix
+checked Feasibility.EditValue
+checked Feasibility.Padding
+checked Feasibility.BlockSard
+checked Feasibility.EditScale
 checked Feasibility.CenterLocal
 checked Feasibility.SimulationBox
-checked Feasibility.DeterminantSmooth
-checked Feasibility.EditMetric
-checked Feasibility.SimulationSmooth
+checked Feasibility.BlockCharts
+checked Feasibility.EditCorrection
 checked Feasibility.CenterStep
-checked Feasibility.Reductions
 checked Feasibility.SimulationBoxSmall
+checked Feasibility.BlockLift
 checked Feasibility.CenterDual
-checked Feasibility.DeterminantSeparation
-checked Feasibility.FixedReplay
-checked Feasibility.DeterminantRun
+checked Feasibility.GridCoords
 checked Feasibility.BallBox
+checked Feasibility.EditMetric
 checked Feasibility.CenterLoop
+checked Feasibility.BlockHessian
 checked Feasibility.EditGradient
-checked Feasibility.Inexact
-checked Feasibility.LipschitzLower
-checked Feasibility.FreeGap
 checked Feasibility.CenterEdit
-checked Feasibility.ScalarTrace
-checked Feasibility.ReductionsIteration
-checked Feasibility.BatchTail
+checked Feasibility.BlockLifted
+checked Feasibility.Smooth
+checked Feasibility.GateBarrier
+checked Feasibility.SurvivorVolume
 checked Feasibility.EditReference
-checked Feasibility.BoxUpper
-checked Feasibility.ScalarBall
-checked Feasibility.Batch
-checked Feasibility.SimulationClass
-checked Feasibility.FreeCenter
+checked Feasibility.GateRegular
+checked Feasibility.GridSystem
+checked Feasibility.DeterminantSmooth
+checked Feasibility.BlockKKT
 checked Feasibility.EditPost
-checked Feasibility.FreeOraclesPolicy
-checked Feasibility.BatchAccuracy
-checked Feasibility.ReductionsAcceleration
-checked Feasibility.FreeMetric
-checked Feasibility.ReductionsRestart
+checked Feasibility.GateWires
+checked Feasibility.GateBranch
+checked Feasibility.GateWireDegree
+checked Feasibility.DeterminantRun
 checked Feasibility.EditStep
-checked Feasibility.LipschitzClass
-checked Feasibility.FreeInsert
-checked Feasibility.ReductionsError
+checked Feasibility.BlockKKTTrial
+checked Feasibility.Reductions
+checked Feasibility.Transcript
+checked Feasibility.Uniform
 checked Feasibility.EditHistory
-checked Feasibility.ReductionsAccelerationRestart
-checked Feasibility.ScalarBox
+checked Feasibility.DeterminantSeparation
+checked Feasibility.SurvivorPlane
 checked Feasibility.EditOrder
-checked Feasibility.FreeSearch
-checked Feasibility.FreeCap
-checked Feasibility.ReductionsNear
+checked Feasibility.BlockJoint
+checked Feasibility.Inexact
+checked Feasibility.ReductionsIteration
+checked Feasibility.FreeGap
 checked Feasibility.EditRun
+checked Feasibility.BatchTail
+checked Feasibility.SurvivorScale
+checked Feasibility.BoxUpper
+checked Feasibility.Simulation
+checked Feasibility.ControllerRows
+checked Feasibility.Batch
+checked Feasibility.ReductionsAcceleration
+checked Feasibility.SimulationLevels
+checked Feasibility.ReductionsRestart
+checked Feasibility.FreeCenter
+checked Feasibility.BatchAccuracy
+checked Feasibility.Woodbury
+checked Feasibility.FreeMetric
+checked Feasibility.ReductionsError
+checked Feasibility.ReductionsAccelerationRestart
+checked Feasibility.ReductionsNear
+checked Feasibility.CostSnapshot
+checked Feasibility.CostBlocks
 checked Feasibility.ReductionsStrong
+checked Feasibility.FreeInsert
+checked Feasibility.SimulationSmooth
+checked Feasibility.FixedReplay
+checked Feasibility.ControllerSchur
 checked Feasibility.ReductionsErrorValues
-checked Feasibility.FreeStart
-checked Feasibility.FreeBudget
-checked Feasibility.SimulationMean
-checked Feasibility.FreeLift
-checked Feasibility.FreeOracles
-checked Feasibility.SimulationProfile
-checked Feasibility.FreeLoop
+checked Feasibility.FreeCap
+checked Feasibility.CostSchedule
+checked Feasibility.ControllerSchurUnit
+checked Feasibility.FreeSelectorData
+checked Feasibility.BlockPrecision
+checked Feasibility.CostCenter
+checked Feasibility.FreeSelectorContinuity
 checked Feasibility.FreeLipschitz
-checked Feasibility.FreeOraclesLipschitz
+checked Feasibility.FreeSelectorValue
+checked Feasibility.ScalarTrace
+checked Feasibility.CostReference
+checked Feasibility.FreeSelector
 checked Feasibility.ReductionsErrorBudget
-checked Feasibility.Intervals
-checked Feasibility.Transition
-checked Feasibility.FreeOraclesFinal
-checked Feasibility.SimulationLift
-checked Feasibility.NearIntervals
-checked Feasibility.IntervalCalculus
+checked Feasibility.LipschitzLower
+checked Feasibility.ScalarBall
+checked Feasibility.SimulationClass
+checked Feasibility.CostIteration
+checked Feasibility.SurvivorTable
+checked Feasibility.CostReferenceLink
+checked Feasibility.FreeSearch
+checked Feasibility.FreeOraclesPolicy
+checked Feasibility.SimulationMean
+checked Feasibility.LipschitzClass
+checked Feasibility.FreeBudget
+checked Feasibility.ScalarBox
+checked Feasibility.Controller
+checked Feasibility.FreeStart
+checked Feasibility.MeasureData
+checked Feasibility.FreeOracles
+checked Feasibility.MeasureReplies
+checked Feasibility.ControllerRatio
+checked Feasibility.FreeLift
+checked Feasibility.FreeOraclesLipschitz
+checked Feasibility.ControllerRun
+checked Feasibility.StreamPlan
+checked Feasibility.ControllerTrace
+checked Feasibility.SimulationProfile
+checked Feasibility.Adaptive
 checked Feasibility.FreeGeneral
+checked Feasibility.FreeLoop
+checked Feasibility.EfficientIdeal
+checked Feasibility.CostTape
+checked Feasibility.ControllerOnline
+checked Feasibility.Intervals
+checked Feasibility.MeasureAction
+checked Feasibility.FreeOraclesFinal
+checked Feasibility.MeasureLipInputs
+checked Feasibility.ControllerCost
+checked Feasibility.ControllerCutoff
+checked Feasibility.ControllerWeights
 checked Feasibility.FreeOraclesAudit
-checked Feasibility.IntervalOracle
-checked Feasibility.SimulationBounded
+checked Feasibility.IntervalCalculus
+checked Feasibility.EfficientBudget
 checked Feasibility.FreeBatchSearch
-checked Feasibility.NearCalculus
-checked Feasibility.FreeSmooth
 checked Feasibility.FreeOraclesSolves
-checked Feasibility.Theorem24
-checked Feasibility.FreeSmoothAccess
+checked Feasibility.ControllerQuota
+checked Feasibility.FreeSmooth
+checked Feasibility.MeasureLipRecords
+checked Feasibility.EfficientSearch
 checked Feasibility.FreeBatchRound
-checked Feasibility.NearLift
-checked Feasibility.FreeValuesLoop
+checked Feasibility.FreeSmoothAccess
+checked Feasibility.CostDispatch
+checked Feasibility.MeasureLog
+checked Feasibility.EfficientLift
+checked Feasibility.EfficientSeparation
+checked Feasibility.EfficientLipschitz
 checked Feasibility.FreeSmoothSolves
-checked Feasibility.QueryTheorem
 checked Feasibility.FreeBatch
 checked Feasibility.FreeInexact
-checked Feasibility.FreeValuesAccess
-checked Feasibility.FreeNearSolves
-checked Feasibility.NearOracle
+checked Feasibility.EfficientGuard
+checked Feasibility.EfficientLipschitzWork
+checked Feasibility.FreeValuesLoop
 checked Feasibility.FreeBatchStream
-checked Feasibility.Minimax
-checked Feasibility.Boundary
+checked Feasibility.MeasureLip
+checked Feasibility.FreeNearSolves
+checked Feasibility.MeasurePolicy
+checked Feasibility.EfficientLipschitzBudget
+checked Feasibility.FreeValuesAccess
+checked Feasibility.MeasureSmoothSteps
+checked Feasibility.NearIntervals
+checked Feasibility.SimulationBounded
+checked Feasibility.MeasureSmoothState
+checked Feasibility.MeasureSmoothAcceleration
+checked Feasibility.SmoothTurn
+checked Feasibility.SimulationLift
+checked Feasibility.NearCalculus
+checked Feasibility.MeasureSmooth
+checked Feasibility.SurvivorRun
+checked Feasibility.EfficientSmoothStep
 checked Feasibility.FreeValues
+checked Feasibility.IntervalOracle
+checked Feasibility.Transition
+checked Feasibility.NearLift
+checked Feasibility.EfficientSmoothLoop
+checked Feasibility.BlockDepth
 checked Feasibility.FreeValuesBlocks
+checked Feasibility.Theorem24
+checked Feasibility.SurvivorCubic
+checked Feasibility.NearOracle
+checked Feasibility.BlockBox
+checked Feasibility.BlockQuantile
+checked Feasibility.EfficientSmooth
+checked Feasibility.Boundary
+checked Feasibility.SurvivorBoxes
 checked Feasibility.FreeValuesStrong
+checked Feasibility.QueryTheorem
+checked Feasibility.BlockLimit
+checked Feasibility.EfficientAcceleration
+checked Feasibility.SurvivorBisect
+checked Feasibility.MeasurableQuery
+checked Feasibility.Minimax
+checked Feasibility.EfficientFull
+checked Feasibility.EfficientCounters
+checked Feasibility.EfficientMix
+checked Feasibility.MeasurableSolves
+checked Feasibility.SurvivorGraph
+checked Feasibility.HistoryModel
+checked Feasibility.EfficientIteration
+checked Feasibility.HistorySep
+checked Feasibility.HistoryLip
+checked Feasibility.PrecisionRegimes
+checked Feasibility.BlockCube
+checked Feasibility.HistorySmooth
+checked Feasibility.BlockCubeDensity
+checked Feasibility.BlockCubeNoise
+checked Feasibility.BlockCubeScale
+checked Feasibility.BlockAssembly
+checked Feasibility.BlockCubePadding
+checked Feasibility.BlockCubeInputs
+checked Feasibility.BlockCubeGeometry
+checked Feasibility.BlockPolyVec
+checked Feasibility.BlockCubeRegime
+checked Feasibility.BlockRecipe
+checked Feasibility.BlockCubeResponse
+checked Feasibility.BlockCubeCounts
+checked Feasibility.BlockGradDegree
+checked Feasibility.BlockCubeReplay
+checked Feasibility.GateTemplate
+checked Feasibility.BlockPolynomial
+checked Feasibility.BlockCubeTrace
+checked Feasibility.BlockCubePlane
+checked Feasibility.BlockRecipeDegree
+checked Feasibility.SurvivorPolynomial
+checked Feasibility.GateTrial
+checked Feasibility.WordScale
+checked Feasibility.BlockCubeLabels
+checked Feasibility.GateReady
+checked Feasibility.WordScaleRun
+checked Feasibility.GateMatch
+checked Feasibility.BlockCubeChart
+checked Feasibility.BlockCubePrimal
+checked Feasibility.BlockCircuitCounts
+checked Feasibility.BlockCubeAdvice
+checked Feasibility.GateSources
+checked Feasibility.GateProgram
+checked Feasibility.GateIndex
+checked Feasibility.GateMachine
+checked Feasibility.GateChain
+checked Feasibility.GateCompile
+checked Feasibility.GateChecks
+checked Feasibility.BlockCubeBasic
+checked Feasibility.GateMachineOps
+checked Feasibility.SurvivorCircuit
+checked Feasibility.GateLiteral
+checked Feasibility.GateChecked
+checked Feasibility.BlockCubeScaler
+checked Feasibility.BlockCubeDot
+checked Feasibility.GateMachineEval
+checked Feasibility.GateBasic
+checked Feasibility.GateImage
+checked Feasibility.BlockCubePost
+checked Feasibility.BlockCubeNegate
+checked Feasibility.GateMachineStep
+checked Feasibility.GateMiddle
+checked Feasibility.GateForced
+checked Feasibility.BlockCubePre
+checked Feasibility.GateMachineTrace
+checked Feasibility.GatePipeline
+checked Feasibility.GateSim
+checked Feasibility.GateMachinePaths
+checked Feasibility.GateEnvelope
+checked Feasibility.WordScaleGates
+checked Feasibility.GateBound
+checked Feasibility.WordLower
+checked Feasibility.GateScaledRuns
+checked Feasibility.BlockCubeDomain
+checked Feasibility.WordAverage
+checked Feasibility.WordBox
+checked Feasibility.HighPrecision
+checked Feasibility.MeasureReplay
 checked Feasibility
-Compiled 135 modules plus the aggregate in an empty output directory.
+Compiled 317 modules plus the aggregate in an empty output directory.
 lean -t0 -DwarningAsError=true Audit.lean
-Checked 2075 imported theorem declarations (including generated declarations).
+Checked 5077 imported theorem declarations (including generated declarations).
 Transitive axiom set: [propext, Quot.sound, Classical.choice]
 lean -t0 -DwarningAsError=true Endpoints.lean
 'Feasibility.Theorem24.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -217,4 +399,138 @@ lean -t0 -DwarningAsError=true Endpoints.lean
 'Feasibility.Free.Lift.floor_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Feasibility.Free.Lift.variable_access' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Feasibility.Free.Lift.inexact_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.scheduled_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.scheduled_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.scheduled_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.Lift.scheduled_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.Lift.scheduled_strong_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.scheduled_inexact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.scheduled_full_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.Lift.loop_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.Lift.Fast.program_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Edits.Controller.execute_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Edits.Controller.Memory.full_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Edits.Controller.Tape.full_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Edits.Controller.Budget.dispatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Edits.Controller.Tape.reserved_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Edits.Controller.scan_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Edits.Controller.Scheduled.input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Schedule.Trace.inverse_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Schedule.Search.rawBatch_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Schedule.Schur.reduction_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.setupWork_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockPrecision.solve_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockPrecision.ratio_diverges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockPrecision.fixed_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.brunn_minkowski' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.central_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.wide_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.retain_quarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.above_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.centroid_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.fixed_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.codimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.trial_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.iid_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.Inputs.toEstimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.all_states' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.deterministic_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.graph_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.Guard.actual_probe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.Guard.minimize_stream' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.Lift.Mix.step_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.Counter.exact_levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.Counter.exact_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.Counter.exact_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.Counter.exact_phases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.guarded_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Efficient.lifted_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.graph_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.cubic_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.graph_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockPrecision.below_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.PartialOp.high_precision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.PartialOp.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.WordMachine.box_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.WordMachine.box_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.WordMachine.average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.WordMachine.cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.WordMachine.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.positive_calls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.PartialOp.recognized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.WordMachine.paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.WordMachine.scaled_circuit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.ScaleBox.run_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.ScaleBox.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.replay_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.Raw.pipeline_maps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.assembled_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.scaled_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.CircuitRuns.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.uniform_matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.Cube.finite_regime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.System.covering' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Grid.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Grid.cell_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Grid.perturb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Grid.approx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Grid.root_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Gate.Graph.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Gate.Circuit.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Gate.Circuit.run_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Gate.Branch.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Gate.compact_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Gate.Wires.degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Gate.Template.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.criticalTilts_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.Sheet.Level.common_kkt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.Assembly.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.Recipe.degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.BlockWitness.Cube.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Data.exists_candidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Data.picked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Data.Observable.pick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Data.Observable.insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Plan.query_prefix' does not depend on any axioms
+'Feasibility.Free.Plan.Joint.action' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Plan.Joint.program' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Plan.Joint.query' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Plan.Joint.eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Adaptive.measurable_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Adaptive.bind' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.log_adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.separation_adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.ordinary_adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.strong_adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Lift.loop_adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Lift.plain_adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Free.Lift.strong_adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.MeasurableQuery.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.MeasurableQuery.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.MeasurableQuery.lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.MeasurableQuery.lipschitz_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.MeasurableQuery.smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.MeasurableQuery.smooth_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.MeasurableSolves.separation_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.MeasurableSolves.lipschitz_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.MeasurableSolves.strong_lipschitz_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.MeasurableSolves.smooth_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.MeasurableSolves.strong_smooth_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.History.halt_tree' depends on axioms: [propext]
+'Feasibility.History.toPolicy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.History.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.History.sepClass.good_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.History.lipClass.of_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.History.lipClass.good_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.History.smoothClass.of_function' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.History.smoothClass.good_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.History.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.History.lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.History.lipschitz_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.History.smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.History.smooth_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.FixedReplay.measurable_replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.PartialOp.borel_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feasibility.Survivors.Trial.PartialOp.borel_high_precision' depends on axioms: [propext, Classical.choice, Quot.sound]
 Finite grid output agrees with grid.txt. All checks passed.

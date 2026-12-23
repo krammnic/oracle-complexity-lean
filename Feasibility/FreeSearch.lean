@@ -1,4 +1,4 @@
-import Feasibility.FreeInsert
+import Feasibility.FreeSelector
 
 /-! # A finite adaptive search with no arithmetic budget
 The rule for picking a point depends only on the current rows and public
@@ -27,17 +27,6 @@ theorem budget_le {n v : ℝ} (hn : 0 < n) (hv : 0 ≤ v) :
 
 namespace Data
 variable (P : Data d ι)
-
-def live (B : ℝ) := (∃ x, P.ok x) ∧ ∀ y, P.ok y → B ≤ P.value y
-
-open Classical in
-def pick := if h : ∃ x, P.good x then Classical.choose h else 0
-
-theorem picked {B : ℝ} (hb : P.live B) : P.good P.pick := by
-  have h := P.exists_good hb.2 hb.1
-  unfold pick
-  rw [dif_pos h]
-  exact Classical.choose_spec h
 
 theorem advanced {B : ℝ} (hb : P.live B) (a : d → ℝ) (ha : a ≠ 0) :
     (P.insert P.pick a ha).live (B+gain) := by

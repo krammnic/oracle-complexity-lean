@@ -1,0 +1,13 @@
+Feasibility.Survivors.Trial.PartialOp.joint
+Transitive axioms [propext, Quot.sound, Classical.choice]
+Verified all 26 selected dependencies.
+Feasibility.Survivors.Trial.PartialOp.high_precision
+Transitive axioms [propext, Quot.sound, Classical.choice]
+Verified all 27 selected dependencies.
+Feasibility.History.separation: checked 14 selected dependencies and the axiom set.
+Feasibility.History.lipschitz: checked 15 selected dependencies and the axiom set.
+Feasibility.History.lipschitz_strong: checked 15 selected dependencies and the axiom set.
+Feasibility.History.smooth: checked 15 selected dependencies and the axiom set.
+Feasibility.History.smooth_strong: checked 16 selected dependencies and the axiom set.
+Feasibility.Survivors.Trial.PartialOp.borel_joint: checked 5 selected dependencies and the axiom set.
+Feasibility.Survivors.Trial.PartialOp.borel_high_precision: checked 5 selected dependencies and the axiom set.

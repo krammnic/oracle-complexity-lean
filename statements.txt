@@ -668,3 +668,1257 @@ Feasibility.RandomInfo.progress.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ :
         p * μ.real {x | Feasibility.RandomInfo.count A n x = j} ≤
           μ.real ({x | Feasibility.RandomInfo.count A n x = j} ∩ A n)) :
   μ.real {x | ↑(Feasibility.RandomInfo.count A J x) < p * ↑J / 2} ≤ Real.exp (-(1 - Real.log 2) * p * ↑J / 2)
+Feasibility.Efficient.scheduled_box {n : ℕ} {R r a : ℝ} {S : Set (Feasibility.Free.V (Fin n))}
+  {O : Feasibility.Free.V (Fin n) → Option (Feasibility.Free.V (Fin n))} (hn : 0 < n) (hr : 0 < r) (hR : r ≤ R)
+  (ha : 0 ≤ a) (hO : Feasibility.Free.valid S O) (hbox : ∀ u ∈ S, Feasibility.Separation.Box.inside R u) :
+  let hd := ⋯;
+  let D := Feasibility.Reductions.Box.radius n R r;
+  let p :=
+    Feasibility.Efficient.decideBall (Feasibility.Efficient.scheduled (Feasibility.Edits.Controller.levels hd)) O 0 D r;
+  (Feasibility.Free.Access (fun x => True) fun H =>
+      Feasibility.Efficient.decideBall (Feasibility.Efficient.scheduled (Feasibility.Edits.Controller.levels hd)) H 0 D
+        r) ∧
+    Feasibility.Efficient.SearchBudget (Feasibility.Free.reply O) 0 hd D r a ⋯ ∧
+      ((∃ u, p.1 = some u ∧ u ∈ S) ∨ p.1 = none ∧ ¬∃ z, ∀ (u : Feasibility.Free.V (Fin n)), ‖u - z‖ ≤ r → u ∈ S) ∧
+        ↑p.2 ≤ Feasibility.Efficient.factor * (1 + ↑n * Real.log (1 + ((R - r) / r) ^ 2))
+Feasibility.Efficient.scheduled_lipschitz {d : Type} [Fintype d] [DecidableEq d] (hd : 0 < Fintype.card d) {c D G δ : ℝ}
+  {y : Feasibility.Free.V d} {f : Feasibility.Free.V d → ℝ} {oracle : Feasibility.Free.V d → ℝ × Feasibility.Free.V d}
+  (hc : 0 ≤ c) (hF : Feasibility.Free.exactOracle f D oracle) (hf : Feasibility.Reductions.Regular f G D) (hy : ‖y‖ ≤ D)
+  (hG : 0 ≤ G) (hδ : 0 < δ) :
+  let make := Feasibility.Efficient.scheduled (Feasibility.Edits.Controller.levels hd);
+  let p := Feasibility.Efficient.ordinary make oracle D G δ;
+  let k := Feasibility.Efficient.ordinarySteps make oracle D G δ;
+  (Feasibility.Free.Access (fun q => ‖q‖ ≤ D) fun H => Feasibility.Efficient.ordinary make H D G δ) ∧
+    Feasibility.Efficient.GuardedBudget hd oracle D c ∧
+      ‖p.1‖ ≤ D ∧
+        f p.1 - f y ≤ δ ∧
+          p.2 ≤ k ∧
+            ↑k ≤ 4 * Feasibility.Efficient.factor * (1 + Feasibility.Profile.cost (↑(Fintype.card d)) ((G * D / δ) ^ 2))
+Feasibility.Efficient.scheduled_strong {d : Type} [Fintype d] [DecidableEq d] (hd : 0 < Fintype.card d) {c D G δ μ : ℝ}
+  {y : Feasibility.Free.V d} {f : Feasibility.Free.V d → ℝ} {oracle : Feasibility.Free.V d → ℝ × Feasibility.Free.V d}
+  (hcost : 0 ≤ c) (hF : Feasibility.Free.exactOracle f D oracle) (hf : Feasibility.Reductions.Regular f G D)
+  (hy : ‖y‖ ≤ D) (hc : ConvexOn ℝ {u | ‖u‖ ≤ D} fun u => f u - μ / 2 * ‖u‖ ^ 2)
+  (hmin : ∀ (u : Feasibility.Free.V d), ‖u‖ ≤ D → f y ≤ f u) (hμ : 0 < μ) (hG : 0 < G) (hcond : μ * D ≤ G / 2)
+  (hδ : 0 < δ) :
+  let make := Feasibility.Efficient.scheduled (Feasibility.Edits.Controller.levels hd);
+  let n := ↑(Fintype.card d);
+  let p := Feasibility.FreeLipschitz.runCount (Feasibility.Efficient.solve make oracle D G) n D G μ δ;
+  let q := Feasibility.FreeLipschitz.runCount (Feasibility.Efficient.solveSteps make oracle D G) n D G μ δ;
+  (Feasibility.Free.Access (fun x => ‖x‖ ≤ D) fun H =>
+      Feasibility.FreeLipschitz.runCount (Feasibility.Efficient.solve make H D G) n D G μ δ) ∧
+    Feasibility.Efficient.GuardedBudget hd oracle D c ∧
+      ‖p.1‖ ≤ D ∧
+        f p.1 - f y ≤ δ ∧
+          p.1 = q.1 ∧
+            p.2 ≤ q.2 ∧
+              ↑q.2 ≤
+                200 * Feasibility.Efficient.factor *
+                  (1 + Feasibility.Profile.cost n (min ((G * D / δ) ^ 2) (G ^ 2 / (μ * δ))))
+Feasibility.Efficient.Lift.scheduled_smooth {d : Type} [Fintype d] [DecidableEq d] {L δ D : ℝ}
+  {x : Feasibility.Free.V d} {f : Feasibility.Free.V d → ℝ} {G : Feasibility.Free.V d → Feasibility.Free.V d}
+  (hf : ∀ (z : Feasibility.Free.V d), HasFDerivAt f ((innerSL ℝ) (G z)) z) (hc : ConvexOn ℝ Set.univ f)
+  (hg : ∀ (z y : Feasibility.Free.V d), ‖G z - G y‖ ≤ L * ‖z - y‖) (hn : 1 ≤ ↑(Fintype.card d)) (hL : 0 ≤ L)
+  (hδ : 0 < δ) (hmin : ∀ (z : Feasibility.Free.V d), f x ≤ f z) (o : Feasibility.Free.V d) (hD : ‖o - x‖ ≤ D) {a : ℝ}
+  (ha : 0 ≤ a) :
+  let p := Feasibility.Efficient.Lift.plain (Feasibility.Free.Lift.oracle f G) o D L δ;
+  (Feasibility.Free.Lift.Can d fun O => Feasibility.Efficient.Lift.plain O o D L δ) ∧
+    Feasibility.Efficient.Lift.Work (Feasibility.Free.Lift.oracle f G) o D L δ a ∧
+      f p.1 - f x ≤ δ ∧
+        ↑p.2 ≤ (Feasibility.Efficient.factor + 1) * (1 + Feasibility.Profile.cost (↑(Fintype.card d)) (D * √(L / δ)))
+Feasibility.Efficient.Lift.scheduled_strong_smooth {d : Type} [Fintype d] [DecidableEq d] {D L μ δ a : ℝ}
+  {x : Feasibility.Free.V d} {f : Feasibility.Free.V d → ℝ} {G : Feasibility.Free.V d → Feasibility.Free.V d}
+  (hf : ∀ (z : Feasibility.Free.V d), HasFDerivAt f ((innerSL ℝ) (G z)) z)
+  (hc : ConvexOn ℝ Set.univ fun z => f z - μ / 2 * ‖z‖ ^ 2)
+  (hg : ∀ (z y : Feasibility.Free.V d), ‖G z - G y‖ ≤ L * ‖z - y‖) (hd : 0 < Fintype.card d) (hL : 0 < L) (hμ : 0 < μ)
+  (hr : 1 ≤ L / μ) (hδ : 0 < δ) (hmin : ∀ (z : Feasibility.Free.V d), f x ≤ f z) (o : Feasibility.Free.V d)
+  (hD : ‖o - x‖ ≤ D) (ha : 0 ≤ a) :
+  let p := Feasibility.Efficient.Lift.strong (Feasibility.Free.Lift.oracle f G) o D L μ δ;
+  let b := min ↑(Fintype.card d) √(L / μ);
+  (Feasibility.Free.Lift.Can d fun O => Feasibility.Efficient.Lift.strong O o D L μ δ) ∧
+    f p.1 - f x ≤ δ ∧
+      ↑p.2 ≤ (Feasibility.Efficient.factor + 1) * (1 + Feasibility.Profile.cost b (D * √(L / δ))) ∧
+        if √(L / μ) ≤ ↑(Fintype.card d) then
+          Feasibility.Efficient.Lift.Fast.program G L μ D δ o = (p.1, p.2 * Feasibility.Efficient.Lift.Fast.price d) ∧
+            Feasibility.Efficient.Lift.Fast.price d ≤ 22 * Fintype.card d ^ 2
+        else Feasibility.Efficient.Lift.Work (Feasibility.Free.Lift.oracle f G) o D L δ a
+Feasibility.Efficient.scheduled_inexact {d : Type} [Fintype d] [DecidableEq d] (hd : 0 < Fintype.card d)
+  {c D G δ τ η : ℝ} {y : Feasibility.Free.V d} {f : Feasibility.Free.V d → ℝ}
+  {oracle : Feasibility.Free.V d → ℝ × Feasibility.Free.V d} (hc : 0 ≤ c)
+  (hF : Feasibility.Free.approximate f D τ η oracle) (hf : Feasibility.Reductions.Regular f G D) (hy : ‖y‖ ≤ D)
+  (hG : 0 ≤ G) (hδ : 0 < δ) :
+  let make := Feasibility.Efficient.scheduled (Feasibility.Edits.Controller.levels hd);
+  let p := Feasibility.Efficient.ordinary make oracle D G δ;
+  let k := Feasibility.Efficient.ordinarySteps make oracle D G δ;
+  (Feasibility.Free.Access (fun q => ‖q‖ ≤ D) fun H => Feasibility.Efficient.ordinary make H D G δ) ∧
+    Feasibility.Efficient.GuardedBudget hd oracle D c ∧
+      ‖p.1‖ ≤ D ∧
+        f p.1 - f y ≤ δ + τ + 2 * η ∧
+          p.2 ≤ k ∧
+            ↑k ≤ 4 * Feasibility.Efficient.factor * (1 + Feasibility.Profile.cost (↑(Fintype.card d)) ((G * D / δ) ^ 2))
+Feasibility.Efficient.scheduled_full_search {d : Type} [Fintype d] [DecidableEq d] {Y : Type}
+  (F : Feasibility.Free.V d → Feasibility.Free.V d × Y) (o : Feasibility.Free.V d) (hd : 0 < Fintype.card d) {c : ℝ}
+  (hc : 1 ≤ c) (D : ℝ) {r : ℝ} (hr : 0 < r) :
+  let L :=
+    Feasibility.Efficient.search (Feasibility.Efficient.scheduled (Feasibility.Edits.Controller.levels hd)) F o D r;
+  let Q := Feasibility.Efficient.terminal F o hd D r ⋯;
+  let m := Q.mem;
+  Feasibility.Efficient.SearchBudget F o hd D r c ⋯ ∧
+    Feasibility.Edits.Controller.Accounted 1
+        (Feasibility.Edits.Controller.empty fun x => Feasibility.Efficient.ridge d D r) m.tape hd hc Q.t Q.B ∧
+      (∀ (u : ℕ),
+          m.tape.reserved hd c u ≤
+            m.tape.H.slot (Feasibility.Edits.Controller.levels hd) u
+              (30 * Feasibility.Schedule.coeff c Feasibility.Edits.Controller.Tape.rowFactor) ↑(Fintype.card d)) ∧
+        ↑L.length ≤ Feasibility.Efficient.factor * (1 + Feasibility.Profile.cost (↑(Fintype.card d)) (D ^ 2 / r ^ 2)) ∧
+          (∀ a ∈ L, a.2 = (F a.1).2) ∧
+            ∀ (z : Feasibility.Free.V d), ‖z - o‖ ≤ D → ¬∀ a ∈ L, ‖(F a.1).1‖ = 1 ∧ r ≤ inner (F a.1).1 (z - a.1)
+Feasibility.Efficient.Lift.loop_full {d : Type} [Fintype d] [DecidableEq d]
+  (O : Feasibility.Free.V d → ℝ × Feasibility.Free.V d) (P : Feasibility.Efficient.Lift.Params d) (k : ℕ) {a : ℝ}
+  (ha : 1 ≤ a) :
+  let R := Feasibility.Efficient.Lift.loop O k (Feasibility.Efficient.Lift.beginRun P);
+  R.t = k ∧
+    Feasibility.Edits.Controller.Budget P.U (Feasibility.Efficient.Lift.initial ⋯ P.A P.lam) R.mem.tape ⋯ a R.t R.B ∧
+      Feasibility.Edits.Controller.Accounted P.U (Feasibility.Efficient.Lift.initial ⋯ P.A P.lam) R.mem.tape ⋯ ha R.t
+          R.B ∧
+        ∀ (u : ℕ),
+          R.mem.tape.reserved ⋯ a u ≤
+            R.mem.tape.H.slot (Feasibility.Edits.Controller.levels ⋯) u
+              (30 * Feasibility.Schedule.coeff a Feasibility.Edits.Controller.Tape.rowFactor) ↑(Fintype.card (d ⊕ Unit))
+Feasibility.Efficient.Lift.Fast.program_cost {d : Type} [Fintype d] (G : Feasibility.Free.V d → Feasibility.Free.V d)
+  (L μ D δ : ℝ) (o : Feasibility.Free.V d) :
+  let p := Feasibility.Reductions.Acceleration.solve G L μ D δ o;
+  Feasibility.Efficient.Lift.Fast.program G L μ D δ o = (p.1, p.2 * Feasibility.Efficient.Lift.Fast.price d)
+Feasibility.Edits.Controller.execute_work.{u_1} {d : Type u_1} [Fintype d] [DecidableEq d] {l : d → ℝ} {U A c : ℝ}
+  (hd : 0 < Fintype.card d) (hl : ∀ (j : d), 0 < l j) (hU : 0 < U) (hA : 0 ≤ A) (hc : 0 ≤ c)
+  (f : Feasibility.Edits.Controller.Policy d) (B : Feasibility.Edits.Controller.Board l A) (h : B.p = 0) (fuel : ℕ) :
+  let P := Feasibility.Edits.Controller.execute hl hU hA (Feasibility.Edits.Controller.levels hd) f B h fuel;
+  P.calls ≤ fuel ∧
+    P.edits ≤ fuel ∧
+      (P.edits < fuel → f P.C.S.X P.C.S.h = Feasibility.Edits.Controller.Reply.done) ∧
+        Feasibility.Edits.Controller.Budget U B P.save.tape hd c P.edits P.C
+Feasibility.Edits.Controller.Memory.full_budget.{u_1} {d : Type u_1} [Fintype d] [DecidableEq d] {l : d → ℝ} {A U c : ℝ}
+  {n : ℕ} {B C : Feasibility.Edits.Controller.Board l A} (hd : 0 < Fintype.card d)
+  (m : Feasibility.Edits.Controller.Memory U (Feasibility.Edits.Controller.levels hd) B n C) (hl : ∀ (i : d), 0 < l i)
+  (hA : 0 ≤ A) (hc : 1 ≤ c) :
+  Feasibility.Edits.Controller.Budget U B m.tape hd c n C ∧
+    Feasibility.Edits.Controller.Accounted U B m.tape hd hc n C ∧
+      ∀ (u : ℕ),
+        m.tape.reserved hd c u ≤
+          m.tape.H.slot (Feasibility.Edits.Controller.levels hd) u
+            (30 * Feasibility.Schedule.coeff c Feasibility.Edits.Controller.Tape.rowFactor) ↑(Fintype.card d)
+Feasibility.Edits.Controller.Tape.full_slot.{u_1} {d : Type u_1} [Fintype d] {c : ℝ} [DecidableEq d] {l : d → ℝ} {A : ℝ}
+  {ι : Type} [Fintype ι] (W : Feasibility.Edits.Controller.Tape d) (hd : 0 < Fintype.card d) (hc : 1 ≤ c) (t : ℕ)
+  (C : Feasibility.Edits.Controller.Board l A) (S : Feasibility.Endpoint.State d ι) (N : Matrix ι d ℝ)
+  (R :
+    Feasibility.Edits.Controller.RefEdit (Feasibility.Determinant.slackRows C.N C.S.r)
+      (Feasibility.Determinant.slackRows N S.r))
+  (e : ι ≃ { x // x ∈ W.H.active t }) (hN : ∀ (i : ι), N i = W.V ↑(e i))
+  (hs : ∀ (i : ι), W.H.u t ↑(e i) = -2 * Real.log (S.s i)) (hl : ∀ (i : d), 0 < l i) (hA : 0 ≤ A) :
+  let F := Feasibility.Edits.Controller.compute W hd (Feasibility.Edits.Controller.levels hd) t c C S N R;
+  F.value =
+      Feasibility.Center.iter S l N A
+        (W.model (Feasibility.Edits.Controller.levels hd) t l S.z (Feasibility.Center.capK A S.h))
+        Feasibility.Center.steps ∧
+    F.work + W.countWork hd hc t + (Feasibility.Edits.Controller.initialInverse l).work ≤
+      Feasibility.Edits.Controller.Tape.fullAllowance c * ↑(Fintype.card d) ^ 2
+Feasibility.Edits.Controller.Budget.dispatch.{u_1} {d : Type u_1} [Fintype d] [DecidableEq d] {l : d → ℝ} {U A c : ℝ}
+  {n : ℕ} {B C : Feasibility.Edits.Controller.Board l A} {W : Feasibility.Edits.Controller.Tape d}
+  {hd : 0 < Fintype.card d} (H : Feasibility.Edits.Controller.Budget U B W hd c n C) {j t : ℕ}
+  (hj : j ≤ Feasibility.Edits.Controller.levels hd) (ht : 2 ^ j ∣ t)
+  (i : Fin ⌈(W.H.record (Matrix.diagonal l) W.V c hd (Feasibility.Edits.Controller.levels hd - j) j t).work⌉₊) :
+  let b := W.jobBound c (Feasibility.Edits.Controller.levels hd) j t;
+  let a := Feasibility.Schedule.Dispatch.position j t b ↑i;
+  t ≤ a.1 ∧
+    a.1 < t + 2 ^ j ∧ Feasibility.Schedule.start a.1 (2 ^ j) = t ∧ a.2 < Feasibility.Schedule.Dispatch.tickets j b
+Feasibility.Edits.Controller.Tape.reserved_le.{u_1} {d : Type u_1} [Fintype d] (W : Feasibility.Edits.Controller.Tape d)
+  (hd : 0 < Fintype.card d) {c : ℝ} (hc : 1 ≤ c) (u : ℕ) :
+  W.reserved hd c u ≤
+    W.H.slot (Feasibility.Edits.Controller.levels hd) u
+      (30 * Feasibility.Schedule.coeff c Feasibility.Edits.Controller.Tape.rowFactor) ↑(Fintype.card d)
+Feasibility.Edits.Controller.scan_eq.{u_1} {d : Type u_1} [Fintype d] [DecidableEq d] {l : d → ℝ} {A : ℝ}
+  (B : Feasibility.Edits.Controller.Board l A) :
+  Feasibility.Edits.Controller.scan B.S.r B.S.s
+      (Feasibility.Edits.Bank.data l (Feasibility.Determinant.slackRows B.N B.S.r)).scores ⋯ ⋯ =
+    Feasibility.Edits.Controller.priority (fun i => |Feasibility.Edits.err (B.S.r i) (B.S.s i)|)
+      (Feasibility.Determinant.score l (Feasibility.Determinant.slackRows B.N B.S.r))
+Feasibility.Edits.Controller.Scheduled.input.{u_1} {d : Type u_1} [Fintype d] [DecidableEq d] {l : d → ℝ} {U A : ℝ}
+  {J n : ℕ} {B C : Feasibility.Edits.Controller.Board l A} {W : Feasibility.Edits.Controller.Tape d}
+  (hs : Feasibility.Edits.Controller.Scheduled U J B W n C) {t : ℕ} (ht : t ≤ n) {i : ℕ} (hi : i ∈ W.H.active t) :
+  ∃ s, 0 < s ∧ W.H.u t i = -2 * Real.log s ∧ Real.exp (W.H.u t i) = 1 / s ^ 2
+Feasibility.Schedule.Trace.inverse_schedule.{u_1} {D : ℝ} (T : Feasibility.Schedule.Trace D) {d : Type u_1} [Fintype d]
+  [DecidableEq d] (B : ℕ → d → ℝ) (hd : 0 < Fintype.card d) {A : Matrix d d ℝ} (hA : Feasibility.Woodbury.Positive A)
+  {c K : ℝ} (hc : 0 ≤ c) (hK : 0 ≤ K) (hrows : ∀ (t : ℕ), ↑(T.active t).card ≤ K * ↑(Fintype.card d)) :
+  let C := 30 * Feasibility.Schedule.coeff c K;
+  let n := ↑(Fintype.card d);
+  ∃ J,
+    (√n ≤ 2 ^ J ∧ 2 ^ J < 2 * √n) ∧
+      (∀ (t : ℕ), (T.record A B c hd J 0 t).value = (T.snapshot A B J 0 t)⁻¹) ∧
+        (∀ (t : ℕ) (x : d → ℝ),
+            x ⬝ᵥ (Feasibility.Schedule.Trace.gram A B (T.active t) (T.u t)).mulVec x / 2 ≤
+                x ⬝ᵥ (T.snapshot A B J 0 t).mulVec x ∧
+              x ⬝ᵥ (T.snapshot A B J 0 t).mulVec x ≤
+                2 * x ⬝ᵥ (Feasibility.Schedule.Trace.gram A B (T.active t) (T.u t)).mulVec x) ∧
+          (∀ j < J,
+              ∀ (t : ℕ),
+                (Feasibility.Schedule.parent t (2 ^ j) = 0 ∨ Feasibility.Schedule.parent t (2 ^ j) + 2 * 2 ^ j ≤ t) ∧
+                  (T.record A B c hd (J - j) j t).work ≤
+                    2 ^ j * Feasibility.Schedule.quota j (Feasibility.Schedule.batch C n (T.job (J - (j + 1)) j t) j)) ∧
+            (∀ (t : ℕ),
+                (T.record A B c hd 0 J t).work ≤
+                  2 ^ J * Feasibility.Schedule.quota J (Feasibility.Schedule.rebuild C n)) ∧
+              ∀ (u : ℕ),
+                ∑ j ∈ Finset.range J,
+                        Feasibility.Schedule.quota j
+                          (Feasibility.Schedule.batch C n (T.job (J - (j + 1)) j (Feasibility.Schedule.start u (2 ^ j)))
+                            j) +
+                      Feasibility.Schedule.quota J (Feasibility.Schedule.rebuild C n) +
+                    (↑J + 1) * (C * n) ≤
+                  Feasibility.Schedule.constant C D * n ^ 2
+Feasibility.Schedule.Search.rawBatch_eq {c D : ℝ} (T : Feasibility.Schedule.Trace D) (w : ℕ → ℕ → ℝ)
+  (hw : ∀ (t i : ℕ), i ∈ T.active t → w t i = Real.exp (T.u t i)) (hc : 0 ≤ c) (d : ℝ) (r j t : ℕ) :
+  ↑(Feasibility.Schedule.Search.rawBatch T w hw hc d r j t) =
+    Feasibility.Schedule.quota j (Feasibility.Schedule.batch c d (T.job r j t) j)
+Feasibility.Schedule.Schur.reduction_positive {d : Type} [Fintype d] [DecidableEq d] (hd : 0 < Fintype.card d) {c : ℝ}
+  (hc : 1 ≤ c) :
+  ∃ k,
+    (∀ (X : Matrix d d ℝ),
+        Feasibility.Woodbury.Positive X → Feasibility.Schedule.Schur.invert k (X.transpose * X) * X.transpose = X⁻¹) ∧
+      Feasibility.Schedule.Schur.work c k + 2 * Feasibility.Schedule.rebuild c ↑(Fintype.card d) ≤
+        Feasibility.Schedule.rebuild (98 * c) ↑(Fintype.card d)
+Feasibility.Efficient.setupWork_le {n v : ℝ} (hn : 1 ≤ n) (hv : 0 ≤ v) :
+  Feasibility.Efficient.setupWork n v ≤
+    (24 + 12 * Feasibility.Efficient.idealFactor) * (1 + Feasibility.Profile.cost n v)
+Feasibility.BlockPrecision.solve_correct {n : ℕ} {ε R : ℝ}
+  {O : Feasibility.FixedReplay.Table (Feasibility.BlockPrecision.Space n)}
+  {K : Set (Feasibility.BlockPrecision.Space n)} (hε : 0 < ε) (hk : Feasibility.BlockPrecision.InBox K R)
+  (hO : Feasibility.BlockPrecision.Oracle O K) :
+  Feasibility.BlockPrecision.Correct K ε (Feasibility.BlockPrecision.solve O R ε)
+Feasibility.BlockPrecision.ratio_diverges : Filter.Tendsto Feasibility.BlockPrecision.ratio Filter.atTop Filter.atTop
+Feasibility.BlockPrecision.fixed_ball {n : ℕ} {ε R : ℝ}
+  {O : Feasibility.FixedReplay.Table (Feasibility.BlockPrecision.Space n)} {z : Feasibility.BlockPrecision.Space n}
+  (hε : 0 < ε) (hn : 2 ≤ n) (hR : R / ε = Feasibility.BlockPrecision.ratio n)
+  (hbox : ∀ (y : Feasibility.BlockPrecision.Space n), ‖y - z‖ ≤ ε → ∀ (i : Fin n), |y i| ≤ R)
+  (hO : Feasibility.FixedReplay.Valid O z ε) :
+  (∃ y, (Feasibility.BlockPrecision.solve O R ε).answer = some y ∧ ‖y - z‖ ≤ ε) ∧
+    ↑(Feasibility.BlockPrecision.solve O R ε).Q ≤ 2 * ↑n * Real.log (↑n * (R / ε)) ∧
+      ↑(Feasibility.BlockPrecision.solve O R ε).T + ↑n * ↑(Feasibility.BlockPrecision.solve O R ε).Q ≤
+        14 * ↑n ^ 2 * Real.log (↑n * (R / ε))
+Feasibility.Survivors.brunn_minkowski (d : ℕ) : Feasibility.Survivors.MultiplicativeBM d
+Feasibility.Survivors.central_depth (d : ℕ) : Feasibility.Survivors.Depth Feasibility.Survivors.centroid
+Feasibility.Survivors.wide_plane {d m : ℕ} {P : Set (Feasibility.Survivors.Space d)} {δ : ℝ} (hd : 1 ≤ d) (hδ : 0 < δ)
+  (hm : 2 * m ≤ d) (hk : IsCompact P) (hp : P ⊆ Feasibility.Survivors.cube d)
+  (hbig : (√↑d * δ) ^ m < MeasureTheory.volume.real P) : ∃ E, E.card = m ∧ Feasibility.Survivors.Wide P E δ
+Feasibility.Survivors.retain_quarter {d : ℕ} {P : Set (Feasibility.Survivors.Space d)} {δ : ℝ} (hd : 1 ≤ d) (hδ : 0 < δ)
+  (hs : 160 * ↑d * δ ≤ 1) (hk : IsCompact P) (hv : Convex ℝ P) (f : Feasibility.Survivors.Space d →ₗ[ℝ] ℝ) (b : ℝ)
+  (hc : MeasureTheory.volume.real P / 3 ≤ MeasureTheory.volume.real (Feasibility.Survivors.side P f b))
+  (hw : ∃ x ∈ P, ∃ y ∈ P, δ ^ 2 / 2 ≤ f x - f y) :
+  MeasureTheory.volume.real P / 4 ≤ MeasureTheory.volume.real (Feasibility.Survivors.side P f (b + 4 * δ ^ 3))
+Feasibility.Survivors.above_threshold {d m j : ℕ} {l : ℝ} (hd : 1 ≤ d) (hm : 2 * m = d) (hl : 8 * (Real.log ↑d + 6) ≤ l)
+  (hj : j ≤ Feasibility.Survivors.blocks d l) :
+  (√↑d * Feasibility.Survivors.delta l) ^ m < Feasibility.Survivors.mass d j
+Feasibility.Survivors.centroid_blocks.{u_1, u_2} {d : ℕ} {l : ℝ} {X : Type u_1} {S : Type u_2} [NormedAddCommGroup X]
+  [InnerProductSpace ℝ X] {step : S → Feasibility.FixedReplay.Action X S} {embed : Feasibility.Survivors.Space d → X}
+  {m q : ℕ} {ε : ℝ} (hd : 1 ≤ d) (hm : 2 * m = d) (hl : 8 * (Real.log ↑d + 6) ≤ l)
+  (hcut :
+    ∀ (R : Feasibility.Survivors.Request d X S),
+      Feasibility.Survivors.OneCut step embed Feasibility.Survivors.centroid ε l m q R) :
+  Feasibility.FixedReplay.HardBlocks step ε (Feasibility.Survivors.blocks d l) (d * q) q
+    (Feasibility.Survivors.Live embed)
+Feasibility.Survivors.fixed_charge.{u_1, u_2} {d m n : ℕ} {l ε α : ℝ} {X : Type u_1} {S : Type u_2}
+  [NormedAddCommGroup X] [InnerProductSpace ℝ X] {step : S → Feasibility.FixedReplay.Action X S} {start : S}
+  {embed : Feasibility.Survivors.Space d → X} {allowed : X → Prop}
+  {center : Set (Feasibility.Survivors.Space d) → Feasibility.Survivors.Space d} (hn : 0 < n) (hd : 1 ≤ d)
+  (hm : 2 * m = d) (hdn : d ≤ n) (hnd : ↑n / 4 ≤ ↑d) (hl : 8 * (Real.log ↑d + 6) ≤ l) (hα : 0 < α)
+  (hj : 2 ≤ ↑d * l / 64) (hq : 2 ≤ α * min (↑d) l) (hε : 0 ≤ ε)
+  (ha : ∀ z ∈ Feasibility.Survivors.cube d, allowed (embed z)) (hc : Feasibility.Survivors.Depth center)
+  (hcut :
+    ∀ (R : Feasibility.Survivors.Request d X S),
+      Feasibility.Survivors.OneCut step embed center ε l m (Feasibility.Survivors.calls d l α) R)
+  (hs : Feasibility.FixedReplay.Correct step start allowed ε)
+  (ht : Feasibility.Survivors.Terminates step start allowed ε) :
+  ∃ z O k w,
+    z ∈ embed '' Feasibility.Survivors.cube d ∧
+      allowed z ∧
+        Feasibility.FixedReplay.Valid O z ε ∧
+          step (Feasibility.FixedReplay.run step O start k).1 = Feasibility.FixedReplay.Action.output w ∧
+            ‖w - z‖ ≤ ε ∧
+              α / 16384 * ↑n ^ 2 * l * min (↑n) l ≤
+                ↑(Feasibility.FixedReplay.run step O start k).2.1 +
+                  ↑n * ↑(Feasibility.FixedReplay.run step O start k).2.2
+Feasibility.BlockWitness.near {d r : ℕ} {b w : Fin r → Feasibility.BlockWitness.Vec d} {t δ : ℝ}
+  (T : Feasibility.BlockWitness.Mat d) (ht : 0 < t) (hb : Feasibility.BlockWitness.Separated b t)
+  (hw : ∀ (i : Fin r), ‖w i + T (b i)‖ ≤ 2 * δ) :
+  ∃ U, (∀ (i : Fin r), U (b i) = -w i) ∧ Feasibility.BlockWitness.frobenius (U - T) ≤ 2 * ↑r * δ / t
+Feasibility.BlockWitness.codimension {d r h : ℕ} {L : Type} [AddCommGroup L] [Module ℝ L] [FiniteDimensional ℝ L]
+  {b : Fin r → Feasibility.BlockWitness.Vec d} {t : ℝ} (ht : 0 < t) (hb : Feasibility.BlockWitness.Separated b t)
+  {J : Feasibility.BlockWitness.Variables d r h L →ₗ[ℝ] Feasibility.BlockWitness.Equations d r L}
+  {A : Fin r → L →ₗ[ℝ] L} (hJ : Feasibility.BlockWitness.BlockForm J b A)
+  (hA : ∀ (i : Fin r), Function.Surjective ⇑(A i)) (hd : d = 2 * r) (hr : 4 ≤ r) (hh : 16 * h ≤ d ^ 2) :
+  Module.finrank ℝ ↥(LinearMap.ker J) + r ^ 2 = d ^ 2 + d * r + h + r ∧
+    8 * Module.finrank ℝ ↥(LinearMap.ker J) + d ^ 2 ≤ 8 * (d ^ 2 + d * r)
+Feasibility.BlockWitness.trial_witness.{u_1} {X : Type u_1} [TopologicalSpace X] {d m r : ℕ} {δ : ℝ}
+  [MeasurableSpace (Feasibility.BlockWitness.Vec m)] (γ : MeasureTheory.Measure (Feasibility.BlockWitness.Vec m))
+  [γ.IsOpenPosMeasure] (C : Fin r → Feasibility.BlockWitness.Sheet X m δ) (hδ : 0 < δ)
+  (critical : Fin r → Set (Feasibility.BlockWitness.Vec m)) (hnull : ∀ (i : Fin r), γ (critical i) = 0)
+  (T : Feasibility.BlockWitness.Mat d) (b : Fin r → Feasibility.BlockWitness.Vec d)
+  (a : Fin r → X → Feasibility.BlockWitness.Vec d) (htrial : ∀ (i : Fin r), ‖a i (C i).trial + T (b i)‖ ≤ δ)
+  (hlift : ∀ (i : Fin r), ∀ x ∈ (C i).D, ‖a i x - a i (C i).trial‖ ≤ ‖(C i).u x - (C i).u (C i).trial‖) :
+  ∃ η x,
+    ∀ (i : Fin r),
+      (η ∉ critical i ∧ x i ∈ (C i).D ∧ IsMaxOn ((C i).objective η) (C i).D (x i)) ∧ ‖a i (x i) + T (b i)‖ ≤ 2 * δ
+Feasibility.BlockWitness.iid_pattern.{u_1} {d n : ℕ} {Ω : Type u_1} [MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure ν] [TopologicalSpace Ω] [OpensMeasurableSpace (Fin (n + 1) → Ω)] {N : ℕ}
+  {P : Fin N → Set Ω} {K R t p : ℝ} (hN : 0 < N) (hp : 0 ≤ p) (hcount : ↑N * p ≤ 1) (hcover : ν (⋃ i, P i)ᶜ = 0)
+  (b : Ω → Feasibility.BlockWitness.Vec d) (hcont : Continuous b) (hn : n ≤ d) (hK : 0 ≤ K) (ht : 0 ≤ t) (htR : t ≤ R)
+  (hb : ∀ (ω : Ω), ‖b ω‖ ≤ R) (hdensity : Feasibility.BlockWitness.RotatedDensity ν b K)
+  (hbudget : 2 * ↑(n + 1) * (K * ((2 * R) ^ n * (2 * t) ^ (d - n))) ≤ p) :
+  ∃ j,
+    p ^ (n + 1) ≤ (Feasibility.BlockWitness.iid ν (n + 1)).real (Feasibility.BlockWitness.repeated (P j) (n + 1)) ∧
+      ∀ (i : Fin (n + 1)),
+        2 * ↑(n + 1) *
+            (Feasibility.BlockWitness.iid ν (n + 1)).real
+              (Feasibility.BlockWitness.repeated (P j) (n + 1) ∩
+                Feasibility.BlockWitness.bad (Feasibility.BlockWitness.samples b (n + 1)) t i) ≤
+          (Feasibility.BlockWitness.iid ν (n + 1)).real (Feasibility.BlockWitness.repeated (P j) (n + 1))
+Feasibility.BlockWitness.Inputs.toEstimates.{u_1, u_2, u_3, u_4} {d n h p c N : ℕ} {X : Type u_1} [TopologicalSpace X]
+  {M : Type u_2} {Ω : Type u_3} {S : Type u_4} [MeasurableSpace M] [MeasurableSpace Ω] [TopologicalSpace Ω]
+  [MeasurableSpace (Feasibility.BlockWitness.Vec (n + 1))] [OpensMeasurableSpace (Fin (n + 1) → Ω)]
+  {μ : MeasureTheory.Measure M} {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν]
+  {T : M → Feasibility.BlockWitness.Mat d} {b : Ω → Feasibility.BlockWitness.Vec d} {Good : M → S → Prop}
+  {Z : Feasibility.BlockWitness.ZeroFamily d (n + 1) h p c} (I : Feasibility.BlockWitness.Inputs X μ ν T b Good N Z) :
+  Feasibility.BlockWitness.Estimates μ (Feasibility.BlockWitness.iid ν (n + 1)) T
+    (Feasibility.BlockWitness.samples b (n + 1)) Good N
+Feasibility.BlockWitness.all_states.{u_1, u_2, u_3} {d r N : ℕ} {M : Type u_1} {Ω : Type u_2} {S : Type u_3}
+  [MeasurableSpace M] [MeasurableSpace Ω] {μ : MeasureTheory.Measure M} {ν : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν] {T : M → Feasibility.BlockWitness.Mat d}
+  {b : Ω → Fin r → Feasibility.BlockWitness.Vec d} {Good : M → S → Prop}
+  (h : Feasibility.BlockWitness.Estimates μ ν T b Good N) : ∃ m, ∀ (s : S), Good m s
+Feasibility.Survivors.deterministic_cubic.{u_1, u_2, u_3, u_4} {n d m : ℕ} {α A l : ℝ} {X : Type u_1} {S : Type u_2}
+  {M : Type u_3} {Ω : Type u_4} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [MeasurableSpace M] [MeasurableSpace Ω]
+  {μ : MeasureTheory.Measure M} {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ]
+  [MeasureTheory.IsProbabilityMeasure ν] {step : S → Feasibility.FixedReplay.Action X S} {start : S}
+  {allowed : X → Prop} {embed : M → Feasibility.Survivors.Space d → X}
+  {center : Set (Feasibility.Survivors.Space d) → Feasibility.Survivors.Space d} {N : ℕ}
+  {T : M → Feasibility.BlockWitness.Mat d} {b : Ω → Fin m → Feasibility.BlockWitness.Vec d} (hn : 192 ≤ n) (hl : ↑n ≤ l)
+  (hα : 0 < α) (ha : 0 ≤ A) (hsize : 8 ≤ α * ↑n) (hbudget : 4 * A ≤ α / 16384 * ↑n) (hm : m = n / 4) (hd : d = 2 * m)
+  (hallowed : ∀ (u : M), ∀ z ∈ Feasibility.Survivors.cube d, allowed (embed u z))
+  (hc : Feasibility.Survivors.Depth center)
+  (htrial :
+    Feasibility.BlockWitness.Estimates μ ν T b
+      (fun u =>
+        Feasibility.Survivors.OneCut step (embed u) center (Real.exp (-l)) l m (Feasibility.Survivors.calls d l α))
+      N)
+  (hs : Feasibility.FixedReplay.Correct step start allowed (Real.exp (-l)))
+  (ht : Feasibility.Survivors.Terminates step start allowed (Real.exp (-l)))
+  (hq :
+    ∀ (z : X),
+      allowed z →
+        ∀ (O : Feasibility.FixedReplay.Table X),
+          Feasibility.FixedReplay.Valid O z (Real.exp (-l)) →
+            ∀ (k : ℕ) (w : X),
+              step (Feasibility.FixedReplay.run step O start k).1 = Feasibility.FixedReplay.Action.output w →
+                ↑(Feasibility.FixedReplay.run step O start k).2.2 ≤ A * ↑n * Real.log (↑n / Real.exp (-l))) :
+  ∃ u z O k w,
+    z ∈ embed u '' Feasibility.Survivors.cube d ∧
+      allowed z ∧
+        Feasibility.FixedReplay.Valid O z (Real.exp (-l)) ∧
+          step (Feasibility.FixedReplay.run step O start k).1 = Feasibility.FixedReplay.Action.output w ∧
+            ‖w - z‖ ≤ Real.exp (-l) ∧
+              α / 65536 * ↑n ^ 3 * Real.log (↑n / Real.exp (-l)) ≤ ↑(Feasibility.FixedReplay.run step O start k).2.1
+Feasibility.Survivors.graph_cubic.{u_1, u_2, u_3, u_4} {d n r N h p c : ℕ} {l α A : ℝ} {S : Type u_1} {M : Type u_2}
+  {Ω : Type u_3} {Y : Type u_4} [MeasurableSpace M] [MeasurableSpace Ω] [TopologicalSpace Ω]
+  [OpensMeasurableSpace (Fin (r + 1) → Ω)] [TopologicalSpace Y] {μ : MeasureTheory.Measure M}
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν]
+  {step : S → Feasibility.FixedReplay.Action (Feasibility.BlockWitness.Vec n) S} {start : S}
+  {T : M → Feasibility.BlockWitness.Mat d} {b : Ω → Feasibility.BlockWitness.Vec d}
+  {Z : Feasibility.BlockWitness.ZeroFamily d (r + 1) h p c} (hn : 192 ≤ n) (hl : ↑n ≤ l) (hα : 0 < α) (ha : 0 < A)
+  (hsize : 8 ≤ α * ↑n) (hbudget : 4 * A ≤ α / 16384 * ↑n) (hr : r + 1 = n / 4)
+  (hm : ∀ (u : M), Feasibility.Survivors.SmallMatrix (T u))
+  (I :
+    Feasibility.BlockWitness.Inputs Y μ ν T b
+      (fun u =>
+        Feasibility.Survivors.OneCut step (Feasibility.Survivors.padded n (T u)) Feasibility.Survivors.centroid
+          (Real.exp (-l)) l (r + 1) (Feasibility.Survivors.calls d l α))
+      N Z)
+  (hs : Feasibility.FixedReplay.Correct step start (Feasibility.Survivors.Allowed n l) (Real.exp (-l)))
+  (ht : Feasibility.Survivors.Terminates step start (Feasibility.Survivors.Allowed n l) (Real.exp (-l)))
+  (hq :
+    ∀ (z : Feasibility.BlockWitness.Vec n),
+      Feasibility.Survivors.Allowed n l z →
+        ∀ (O : Feasibility.FixedReplay.Table (Feasibility.BlockWitness.Vec n)),
+          Feasibility.FixedReplay.Valid O z (Real.exp (-l)) →
+            ∀ (k : ℕ) (w : Feasibility.BlockWitness.Vec n),
+              step (Feasibility.FixedReplay.run step O start k).1 = Feasibility.FixedReplay.Action.output w →
+                ↑(Feasibility.FixedReplay.run step O start k).2.2 ≤ A * ↑n * Real.log (↑n / Real.exp (-l))) :
+  ∃ u z O k w,
+    z ∈ Feasibility.Survivors.padded n (T u) '' Feasibility.Survivors.cube d ∧
+      Feasibility.Survivors.Allowed n l z ∧
+        Feasibility.FixedReplay.Valid O z (Real.exp (-l)) ∧
+          step (Feasibility.FixedReplay.run step O start k).1 = Feasibility.FixedReplay.Action.output w ∧
+            ‖w - z‖ ≤ Real.exp (-l) ∧
+              α / 65536 * ↑n ^ 3 * Real.log (↑n / Real.exp (-l)) ≤ ↑(Feasibility.FixedReplay.run step O start k).2.1 ∧
+                α / (65536 * A) * ↑n ^ 2 * ↑(Feasibility.FixedReplay.run step O start k).2.2 ≤
+                  ↑(Feasibility.FixedReplay.run step O start k).2.1
+Feasibility.Efficient.Guard.actual_probe {d : Type} [Fintype d] [DecidableEq d] (make : Feasibility.Efficient.Factory d)
+  (F : Feasibility.Free.V d → ℝ × Feasibility.Free.V d) (D : ℝ) (o : Feasibility.Free.V d) (B : ℝ) {r : ℝ}
+  (hn : 0 < ↑(Fintype.card d)) (hr : 0 < r) (p : Feasibility.Efficient.Guard.Entry d)
+  (hp : p ∈ Feasibility.Efficient.search make (Feasibility.Free.assess F D) o B r)
+  (s : Feasibility.Efficient.Guard.Saved d) :
+  (Feasibility.Efficient.Guard.gate F D (Feasibility.Efficient.Guard.offset o (p.1 - o)).1).1 =
+      ((Feasibility.Free.assess F D p.1).1, p.2) ∧
+    Feasibility.Efficient.Guard.probeCost F D o (p.1 - o) s ≤ 8 * Fintype.card d + 10
+Feasibility.Efficient.Guard.minimize_stream {d : Type} [Fintype d] [DecidableEq d]
+  (make : Feasibility.Efficient.Factory d) (F : Feasibility.Free.V d → ℝ × Feasibility.Free.V d) (D : ℝ)
+  (o : Feasibility.Free.V d) (B r : ℝ) :
+  let L := Feasibility.Efficient.search make (Feasibility.Free.assess F D) o B r;
+  let s := List.foldl Feasibility.Efficient.Guard.keep (none, 0) L;
+  ((s.1.getD (0, 0)).1, s.2) = Feasibility.Efficient.minimize make F D o B r
+Feasibility.Efficient.Lift.Mix.step_spec {d : Type} [Fintype d] [DecidableEq d]
+  {P : Feasibility.Efficient.Lift.Params d} (hd : 0 < Fintype.card d) (R : Feasibility.Efficient.Lift.Frame P)
+  (O : Feasibility.Free.V d → ℝ × Feasibility.Free.V d) :
+  let a := O (Feasibility.Efficient.Lift.Mix.point R);
+  Feasibility.Efficient.Lift.Mix.point R = Feasibility.Efficient.Lift.query R ∧
+    Feasibility.Efficient.Lift.Mix.reply R a =
+        Feasibility.Efficient.Lift.decision R (O (Feasibility.Efficient.Lift.query R)) ∧
+      Feasibility.Efficient.Lift.Mix.output R a
+            (Feasibility.Efficient.Lift.Mix.lower R a (Feasibility.Efficient.Lift.act R a)) =
+          ((Feasibility.Efficient.Lift.step R (O (Feasibility.Efficient.Lift.query R))).y,
+            (Feasibility.Efficient.Lift.step R (O (Feasibility.Efficient.Lift.query R))).F) ∧
+        Feasibility.Efficient.Lift.Mix.work R a ≤ 34 * Fintype.card d
+Feasibility.Efficient.Counter.exact_levels {d : Type} [Fintype d] (hd : 0 < Fintype.card d) :
+  Feasibility.Edits.Controller.levels hd = Feasibility.Efficient.Counter.doubles √↑(Fintype.card d)
+Feasibility.Efficient.Counter.exact_integer {x : ℝ} (hx : 0 ≤ x) :
+  Feasibility.Efficient.Counter.strictInteger x = Feasibility.Reductions.Iteration.budget x
+Feasibility.Efficient.Counter.exact_blocks {x : ℝ} (hx : 1 ≤ x) :
+  Feasibility.Efficient.Counter.strictDouble x = Feasibility.Reductions.Iteration.budget (Real.log x / Real.log 2)
+Feasibility.Efficient.Counter.exact_phases {D μ δ : ℝ} (hδ : 0 < δ) (h : δ ≤ μ * D ^ 2) :
+  Feasibility.Efficient.Counter.strictDouble (μ * D ^ 2 / δ) = Nat.find ⋯ + 1
+Feasibility.Efficient.guarded_slot {d : Type} [Fintype d] {c : ℝ} (hc : 1 ≤ c) (hd : 0 < Fintype.card d)
+  (F : Feasibility.Free.V d → ℝ × Feasibility.Free.V d) (D : ℝ) (o x : Feasibility.Free.V d)
+  (s : Feasibility.Efficient.Guard.Saved d) :
+  Feasibility.Edits.Controller.Tape.fullAllowance c * ↑(Fintype.card d) ^ 2 +
+      ↑(Feasibility.Efficient.Guard.probeCost F D o x s) ≤
+    Feasibility.Efficient.iterationConstant c * ↑(Fintype.card d) ^ 2
+Feasibility.Efficient.lifted_slot {d : Type} [Fintype d] {c : ℝ} [DecidableEq d]
+  {P : Feasibility.Efficient.Lift.Params d} (hc : 1 ≤ c) (hd : 0 < Fintype.card d)
+  (R : Feasibility.Efficient.Lift.Frame P) (O : Feasibility.Free.V d → ℝ × Feasibility.Free.V d) :
+  Feasibility.Edits.Controller.Tape.fullAllowance c * ↑(Fintype.card (d ⊕ Unit)) ^ 2 +
+      ↑(Feasibility.Efficient.Lift.Mix.work R (O (Feasibility.Efficient.Lift.Mix.point R))) ≤
+    Feasibility.Efficient.iterationConstant c * ↑(Fintype.card d) ^ 2
+Feasibility.Survivors.graph_charge.{u_1, u_2, u_3, u_4} {d n r N h p c : ℕ} {l α : ℝ} {S : Type u_1} {M : Type u_2}
+  {Ω : Type u_3} {Y : Type u_4} [MeasurableSpace M] [MeasurableSpace Ω] [TopologicalSpace Ω]
+  [OpensMeasurableSpace (Fin (r + 1) → Ω)] [TopologicalSpace Y] {μ : MeasureTheory.Measure M}
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν]
+  {step : S → Feasibility.FixedReplay.Action (Feasibility.BlockWitness.Vec n) S} {start : S}
+  {T : M → Feasibility.BlockWitness.Mat d} {b : Ω → Feasibility.BlockWitness.Vec d}
+  {Z : Feasibility.BlockWitness.ZeroFamily d (r + 1) h p c} (hn : 0 < n) (hdn : d ≤ n) (hnd : ↑n / 4 ≤ ↑d)
+  (hl : 8 * (Real.log ↑d + 6) ≤ l) (hα : 0 < α) (hj : 2 ≤ ↑d * l / 64) (hq : 2 ≤ α * min (↑d) l)
+  (hm : ∀ (u : M), Feasibility.Survivors.SmallMatrix (T u))
+  (I :
+    Feasibility.BlockWitness.Inputs Y μ ν T b
+      (fun u =>
+        Feasibility.Survivors.OneCut step (Feasibility.Survivors.padded n (T u)) Feasibility.Survivors.centroid
+          (Real.exp (-l)) l (r + 1) (Feasibility.Survivors.calls d l α))
+      N Z)
+  (hs : Feasibility.FixedReplay.Correct step start (Feasibility.Survivors.Allowed n l) (Real.exp (-l)))
+  (ht : Feasibility.Survivors.Terminates step start (Feasibility.Survivors.Allowed n l) (Real.exp (-l))) :
+  ∃ u z O k w,
+    z ∈ Feasibility.Survivors.padded n (T u) '' Feasibility.Survivors.cube d ∧
+      Feasibility.Survivors.Allowed n l z ∧
+        Feasibility.FixedReplay.Valid O z (Real.exp (-l)) ∧
+          step (Feasibility.FixedReplay.run step O start k).1 = Feasibility.FixedReplay.Action.output w ∧
+            ‖w - z‖ ≤ Real.exp (-l) ∧
+              α / 16384 * ↑n ^ 2 * l * min (↑n) l ≤
+                ↑(Feasibility.FixedReplay.run step O start k).2.1 +
+                  ↑n * ↑(Feasibility.FixedReplay.run step O start k).2.2
+Feasibility.Survivors.cubic_joint.{u_1, u_2, u_3, u_4} {d n r N h p c : ℕ} {l α : ℝ} {S : Type u_1} {M : Type u_2}
+  {Ω : Type u_3} {Y : Type u_4} [MeasurableSpace M] [MeasurableSpace Ω] [TopologicalSpace Ω]
+  [OpensMeasurableSpace (Fin (r + 1) → Ω)] [TopologicalSpace Y] {μ : MeasureTheory.Measure M}
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν]
+  {step : S → Feasibility.FixedReplay.Action (Feasibility.BlockWitness.Vec n) S} {start : S}
+  {T : M → Feasibility.BlockWitness.Mat d} {b : Ω → Feasibility.BlockWitness.Vec d}
+  {Z : Feasibility.BlockWitness.ZeroFamily d (r + 1) h p c} (hn : 192 ≤ n) (hl : ↑n ≤ l) (hα : 0 < α)
+  (hsize : 8 ≤ α * ↑n) (hr : r + 1 = n / 4) (hm : ∀ (u : M), Feasibility.Survivors.SmallMatrix (T u))
+  (I :
+    Feasibility.BlockWitness.Inputs Y μ ν T b
+      (fun u =>
+        Feasibility.Survivors.OneCut step (Feasibility.Survivors.padded n (T u)) Feasibility.Survivors.centroid
+          (Real.exp (-l)) l (r + 1) (Feasibility.Survivors.calls d l α))
+      N Z)
+  (hs : Feasibility.FixedReplay.Correct step start (Feasibility.Survivors.Allowed n l) (Real.exp (-l)))
+  (ht : Feasibility.Survivors.Terminates step start (Feasibility.Survivors.Allowed n l) (Real.exp (-l))) :
+  ∃ u z O k w,
+    z ∈ Feasibility.Survivors.padded n (T u) '' Feasibility.Survivors.cube d ∧
+      Feasibility.Survivors.Allowed n l z ∧
+        Feasibility.FixedReplay.Valid O z (Real.exp (-l)) ∧
+          step (Feasibility.FixedReplay.run step O start k).1 = Feasibility.FixedReplay.Action.output w ∧
+            ‖w - z‖ ≤ Real.exp (-l) ∧
+              α / 32768 * ↑n ^ 3 * Real.log (↑n / Real.exp (-l)) ≤
+                ↑(Feasibility.FixedReplay.run step O start k).2.1 +
+                  ↑n * ↑(Feasibility.FixedReplay.run step O start k).2.2
+Feasibility.Survivors.graph_scalar.{u_1, u_2, u_3, u_4} {d n r N h p c : ℕ} {l α A : ℝ} {S : Type u_1} {M : Type u_2}
+  {Ω : Type u_3} {Y : Type u_4} [MeasurableSpace M] [MeasurableSpace Ω] [TopologicalSpace Ω]
+  [OpensMeasurableSpace (Fin (r + 1) → Ω)] [TopologicalSpace Y] {μ : MeasureTheory.Measure M}
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν]
+  {step : S → Feasibility.FixedReplay.Action (Feasibility.BlockWitness.Vec n) S} {start : S}
+  {T : M → Feasibility.BlockWitness.Mat d} {b : Ω → Feasibility.BlockWitness.Vec d}
+  {Z : Feasibility.BlockWitness.ZeroFamily d (r + 1) h p c} (hn : 0 < n) (hdn : d ≤ n) (hnd : ↑n / 4 ≤ ↑d)
+  (hl : 8 * (Real.log ↑d + 6) ≤ l) (hα : 0 < α) (hj : 2 ≤ ↑d * l / 64) (hq : 2 ≤ α * min (↑d) l)
+  (hm : ∀ (u : M), Feasibility.Survivors.SmallMatrix (T u))
+  (I :
+    Feasibility.BlockWitness.Inputs Y μ ν T b
+      (fun u =>
+        Feasibility.Survivors.OneCut step (Feasibility.Survivors.padded n (T u)) Feasibility.Survivors.centroid
+          (Real.exp (-l)) l (r + 1) (Feasibility.Survivors.calls d l α))
+      N Z)
+  (hs : Feasibility.FixedReplay.Correct step start (Feasibility.Survivors.Allowed n l) (Real.exp (-l)))
+  (ht : Feasibility.Survivors.Terminates step start (Feasibility.Survivors.Allowed n l) (Real.exp (-l))) (ha : 0 ≤ A)
+  (hbudget : 4 * A ≤ α / 16384 * min (↑n) l)
+  (hcap :
+    ∀ (z : Feasibility.BlockWitness.Vec n),
+      Feasibility.Survivors.Allowed n l z →
+        ∀ (O : Feasibility.FixedReplay.Table (Feasibility.BlockWitness.Vec n)),
+          Feasibility.FixedReplay.Valid O z (Real.exp (-l)) →
+            ∀ (k : ℕ) (w : Feasibility.BlockWitness.Vec n),
+              step (Feasibility.FixedReplay.run step O start k).1 = Feasibility.FixedReplay.Action.output w →
+                ↑(Feasibility.FixedReplay.run step O start k).2.2 ≤ A * ↑n * Real.log (↑n / Real.exp (-l))) :
+  ∃ u z O k w,
+    z ∈ Feasibility.Survivors.padded n (T u) '' Feasibility.Survivors.cube d ∧
+      Feasibility.Survivors.Allowed n l z ∧
+        Feasibility.FixedReplay.Valid O z (Real.exp (-l)) ∧
+          step (Feasibility.FixedReplay.run step O start k).1 = Feasibility.FixedReplay.Action.output w ∧
+            ‖w - z‖ ≤ Real.exp (-l) ∧
+              α / 32768 * ↑n ^ 2 * l * min (↑n) l ≤ ↑(Feasibility.FixedReplay.run step O start k).2.1
+Feasibility.BlockPrecision.below_cubic {a : ℝ} (ha : 0 < a) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ {R ε : ℝ},
+      0 < ε →
+        R / ε = Feasibility.BlockPrecision.ratio n →
+          ∀ {K : Set (Feasibility.BlockPrecision.Space n)}
+            {O : Feasibility.FixedReplay.Table (Feasibility.BlockPrecision.Space n)},
+            Feasibility.BlockPrecision.InBox K R →
+              Feasibility.BlockPrecision.Oracle O K →
+                Feasibility.BlockPrecision.Correct K ε (Feasibility.BlockPrecision.solve O R ε) ∧
+                  ↑(Feasibility.BlockPrecision.solve O R ε).Q ≤ 2 * ↑n * Real.log (↑n * (R / ε)) ∧
+                    ↑(Feasibility.BlockPrecision.solve O R ε).T + ↑n * ↑(Feasibility.BlockPrecision.solve O R ε).Q <
+                      a * ↑n ^ 3 * Real.log (↑n * (R / ε))
+Feasibility.Survivors.Trial.PartialOp.high_precision {a m D : ℕ} (ι : Type) [Fintype ι] (ha : 3 ≤ a) (hm : 1 ≤ m)
+  (hD : 2 ≤ D) (b : ℕ) {A : ℝ} (hA : 0 < A) :
+  ∃ c,
+    0 < c ∧
+      ∃ c',
+        0 < c' ∧
+          ∃ N,
+            ∀ n ≥ N,
+              ∀ (R ε : ℝ),
+                0 < R →
+                  0 < ε →
+                    ↑n ≤ Real.log (R / ε) →
+                      ∀ (lib : ι → Feasibility.Survivors.Trial.PartialOp a b m D) (K H : Type)
+                        (code : K → Feasibility.Survivors.Trial.PartialOp.Command n a b K H ι)
+                        (start : Option K × (H → ℝ)),
+                        let f := (Feasibility.Survivors.Trial.PartialOp.machine lib code).step;
+                        Feasibility.FixedReplay.Correct f start (Feasibility.Survivors.Trial.ScaleBox.Box n R ε) ε →
+                          Feasibility.Survivors.Terminates f start (Feasibility.Survivors.Trial.ScaleBox.Box n R ε) ε →
+                            Feasibility.Survivors.Trial.ScaleBox.Budget f start A R ε →
+                              ∃ z O k w,
+                                Feasibility.Survivors.Trial.ScaleBox.Box n R ε z ∧
+                                  Feasibility.FixedReplay.Valid O z ε ∧
+                                    f (Feasibility.FixedReplay.run f O start k).1 =
+                                        Feasibility.FixedReplay.Action.output w ∧
+                                      ‖w - z‖ ≤ ε ∧
+                                        0 < (Feasibility.FixedReplay.run f O start k).2.2 ∧
+                                          c * ↑n ^ 3 * Real.log (↑n * R / ε) ≤
+                                              ↑(Feasibility.FixedReplay.run f O start k).2.1 ∧
+                                            c' * ↑n ^ 2 ≤
+                                              ↑(Feasibility.FixedReplay.run f O start k).2.1 /
+                                                ↑(Feasibility.FixedReplay.run f O start k).2.2
+Feasibility.Survivors.Trial.PartialOp.joint {a m D : ℕ} (ι : Type) [Fintype ι] (ha : 3 ≤ a) (hm : 1 ≤ m) (hD : 2 ≤ D)
+  (b : ℕ) :
+  ∃ c,
+    0 < c ∧
+      ∃ N,
+        ∀ n ≥ N,
+          ∀ (R ε : ℝ),
+            0 < R →
+              0 < ε →
+                ↑n ≤ Real.log (R / ε) →
+                  ∀ (lib : ι → Feasibility.Survivors.Trial.PartialOp a b m D) (K H : Type)
+                    (code : K → Feasibility.Survivors.Trial.PartialOp.Command n a b K H ι) (start : Option K × (H → ℝ)),
+                    let f := (Feasibility.Survivors.Trial.PartialOp.machine lib code).step;
+                    Feasibility.FixedReplay.Correct f start (Feasibility.Survivors.Trial.ScaleBox.Box n R ε) ε →
+                      Feasibility.Survivors.Terminates f start (Feasibility.Survivors.Trial.ScaleBox.Box n R ε) ε →
+                        ∃ z O k w,
+                          Feasibility.Survivors.Trial.ScaleBox.Box n R ε z ∧
+                            Feasibility.FixedReplay.Valid O z ε ∧
+                              f (Feasibility.FixedReplay.run f O start k).1 = Feasibility.FixedReplay.Action.output w ∧
+                                ‖w - z‖ ≤ ε ∧
+                                  c * ↑n ^ 3 * Real.log (↑n * R / ε) ≤
+                                    ↑(Feasibility.FixedReplay.run f O start k).2.1 +
+                                      ↑n * ↑(Feasibility.FixedReplay.run f O start k).2.2
+Feasibility.Survivors.Trial.WordMachine.box_cubic {n a b m D : ℕ} {K H ι : Type} {A R ε : ℝ}
+  (M : Feasibility.Survivors.Trial.WordMachine n a b K H ι) (lib : ι → Feasibility.Gate.Graph (Fin a) m D) [Fintype ι]
+  {start : Feasibility.Survivors.Trial.WordMachine.State K H} (ha : 3 ≤ a) (hm : 2 ≤ m) (hD : 2 ≤ D)
+  (hs : M.Recognized lib) (hA : 0 < A) (hR : 0 < R) (he : 0 < ε)
+  (hn :
+    Feasibility.Survivors.threshold
+        (Feasibility.Survivors.budget (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D)) A ≤
+      ↑n)
+  (hl : ↑n ≤ Real.log (R / ε))
+  (hc : Feasibility.FixedReplay.Correct M.step start (Feasibility.Survivors.Trial.ScaleBox.Box n R ε) ε)
+  (ht : Feasibility.Survivors.Terminates M.step start (Feasibility.Survivors.Trial.ScaleBox.Box n R ε) ε)
+  (hq : Feasibility.Survivors.Trial.ScaleBox.Budget M.step start A R ε) :
+  ∃ z O k w,
+    Feasibility.Survivors.Trial.ScaleBox.Box n R ε z ∧
+      Feasibility.FixedReplay.Valid O z ε ∧
+        M.step (Feasibility.FixedReplay.run M.step O start k).1 = Feasibility.FixedReplay.Action.output w ∧
+          ‖w - z‖ ≤ ε ∧
+            0 < (Feasibility.FixedReplay.run M.step O start k).2.2 ∧
+              Feasibility.Survivors.alpha (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D) / 65536 * ↑n ^ 3 *
+                    Real.log (↑n * R / ε) ≤
+                  ↑(Feasibility.FixedReplay.run M.step O start k).2.1 ∧
+                Feasibility.Survivors.alpha (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D) / (65536 * A) *
+                    ↑n ^ 2 ≤
+                  ↑(Feasibility.FixedReplay.run M.step O start k).2.1 /
+                    ↑(Feasibility.FixedReplay.run M.step O start k).2.2
+Feasibility.Survivors.Trial.WordMachine.box_joint {n a b m D : ℕ} {K H ι : Type} {R ε : ℝ}
+  (M : Feasibility.Survivors.Trial.WordMachine n a b K H ι) (lib : ι → Feasibility.Gate.Graph (Fin a) m D) [Fintype ι]
+  {start : Feasibility.Survivors.Trial.WordMachine.State K H} (ha : 3 ≤ a) (hm : 2 ≤ m) (hD : 2 ≤ D)
+  (hs : M.Recognized lib) (hR : 0 < R) (he : 0 < ε)
+  (hn :
+    Feasibility.BlockWitness.Cube.cutoff
+        (Feasibility.BlockWitness.Cube.allowance
+          (Feasibility.Survivors.budget (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D))) ≤
+      ↑n)
+  (hl : ↑n ≤ Real.log (R / ε))
+  (hc : Feasibility.FixedReplay.Correct M.step start (Feasibility.Survivors.Trial.ScaleBox.Box n R ε) ε)
+  (ht : Feasibility.Survivors.Terminates M.step start (Feasibility.Survivors.Trial.ScaleBox.Box n R ε) ε) :
+  ∃ z O k w,
+    Feasibility.Survivors.Trial.ScaleBox.Box n R ε z ∧
+      Feasibility.FixedReplay.Valid O z ε ∧
+        M.step (Feasibility.FixedReplay.run M.step O start k).1 = Feasibility.FixedReplay.Action.output w ∧
+          ‖w - z‖ ≤ ε ∧
+            Feasibility.Survivors.alpha (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D) / 32768 * ↑n ^ 3 *
+                Real.log (↑n * R / ε) ≤
+              ↑(Feasibility.FixedReplay.run M.step O start k).2.1 +
+                ↑n * ↑(Feasibility.FixedReplay.run M.step O start k).2.2
+Feasibility.Survivors.Trial.WordMachine.average {n : ℕ} {ℓ : ℝ} {a b m D : ℕ} {K H ι : Type} {A : ℝ}
+  (M : Feasibility.Survivors.Trial.WordMachine n a b K H ι) (lib : ι → Feasibility.Gate.Graph (Fin a) m D) [Fintype ι]
+  {start : Feasibility.Survivors.Trial.WordMachine.State K H} (ha : 3 ≤ a) (hm : 2 ≤ m) (hD : 2 ≤ D)
+  (hs : M.Recognized lib) (hA : 0 < A)
+  (hn :
+    Feasibility.Survivors.threshold
+        (Feasibility.Survivors.budget (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D)) A ≤
+      ↑n)
+  (hl : ↑n ≤ ℓ) (hc : Feasibility.FixedReplay.Correct M.step start (Feasibility.Survivors.Allowed n ℓ) (Real.exp (-ℓ)))
+  (ht : Feasibility.Survivors.Terminates M.step start (Feasibility.Survivors.Allowed n ℓ) (Real.exp (-ℓ)))
+  (hq : Feasibility.Survivors.Cap M.step start A ℓ) :
+  ∃ z O k w,
+    Feasibility.Survivors.Allowed n ℓ z ∧
+      Feasibility.FixedReplay.Valid O z (Real.exp (-ℓ)) ∧
+        M.step (Feasibility.FixedReplay.run M.step O start k).1 = Feasibility.FixedReplay.Action.output w ∧
+          ‖w - z‖ ≤ Real.exp (-ℓ) ∧
+            0 < (Feasibility.FixedReplay.run M.step O start k).2.2 ∧
+              Feasibility.Survivors.alpha (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D) / 65536 * ↑n ^ 3 *
+                    Real.log (↑n / Real.exp (-ℓ)) ≤
+                  ↑(Feasibility.FixedReplay.run M.step O start k).2.1 ∧
+                Feasibility.Survivors.alpha (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D) / (65536 * A) *
+                    ↑n ^ 2 ≤
+                  ↑(Feasibility.FixedReplay.run M.step O start k).2.1 /
+                    ↑(Feasibility.FixedReplay.run M.step O start k).2.2
+Feasibility.Survivors.Trial.WordMachine.cubic {n a b m D : ℕ} {K H ι : Type} {ℓ A : ℝ}
+  (M : Feasibility.Survivors.Trial.WordMachine n a b K H ι) (lib : ι → Feasibility.Gate.Graph (Fin a) m D) [Fintype ι]
+  {start : Feasibility.Survivors.Trial.WordMachine.State K H} (ha : 3 ≤ a) (hm : 2 ≤ m) (hD : 2 ≤ D)
+  (hs : M.Recognized lib) (hA : 0 < A)
+  (hn :
+    Feasibility.Survivors.threshold
+        (Feasibility.Survivors.budget (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D)) A ≤
+      ↑n)
+  (hl : ↑n ≤ ℓ) (hc : Feasibility.FixedReplay.Correct M.step start (Feasibility.Survivors.Allowed n ℓ) (Real.exp (-ℓ)))
+  (ht : Feasibility.Survivors.Terminates M.step start (Feasibility.Survivors.Allowed n ℓ) (Real.exp (-ℓ)))
+  (hq : Feasibility.Survivors.Cap M.step start A ℓ) :
+  ∃ z O k w,
+    Feasibility.Survivors.Allowed n ℓ z ∧
+      Feasibility.FixedReplay.Valid O z (Real.exp (-ℓ)) ∧
+        M.step (Feasibility.FixedReplay.run M.step O start k).1 = Feasibility.FixedReplay.Action.output w ∧
+          ‖w - z‖ ≤ Real.exp (-ℓ) ∧
+            Feasibility.Survivors.alpha (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D) / 65536 * ↑n ^ 3 *
+                  Real.log (↑n / Real.exp (-ℓ)) ≤
+                ↑(Feasibility.FixedReplay.run M.step O start k).2.1 ∧
+              Feasibility.Survivors.alpha (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D) / (65536 * A) *
+                    ↑n ^ 2 *
+                  ↑(Feasibility.FixedReplay.run M.step O start k).2.2 ≤
+                ↑(Feasibility.FixedReplay.run M.step O start k).2.1
+Feasibility.Survivors.Trial.WordMachine.joint {n a b m D : ℕ} {K H ι : Type} {ℓ : ℝ}
+  (M : Feasibility.Survivors.Trial.WordMachine n a b K H ι) (lib : ι → Feasibility.Gate.Graph (Fin a) m D) [Fintype ι]
+  {start : Feasibility.Survivors.Trial.WordMachine.State K H} (ha : 3 ≤ a) (hm : 2 ≤ m) (hD : 2 ≤ D)
+  (hs : M.Recognized lib)
+  (hn :
+    Feasibility.BlockWitness.Cube.cutoff
+        (Feasibility.BlockWitness.Cube.allowance
+          (Feasibility.Survivors.budget (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D))) ≤
+      ↑n)
+  (hl : ↑n ≤ ℓ) (hc : Feasibility.FixedReplay.Correct M.step start (Feasibility.Survivors.Allowed n ℓ) (Real.exp (-ℓ)))
+  (ht : Feasibility.Survivors.Terminates M.step start (Feasibility.Survivors.Allowed n ℓ) (Real.exp (-ℓ))) :
+  ∃ z O k w,
+    Feasibility.Survivors.Allowed n ℓ z ∧
+      Feasibility.FixedReplay.Valid O z (Real.exp (-ℓ)) ∧
+        M.step (Feasibility.FixedReplay.run M.step O start k).1 = Feasibility.FixedReplay.Action.output w ∧
+          ‖w - z‖ ≤ Real.exp (-ℓ) ∧
+            Feasibility.Survivors.alpha (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D) / 32768 * ↑n ^ 3 *
+                Real.log (↑n / Real.exp (-ℓ)) ≤
+              ↑(Feasibility.FixedReplay.run M.step O start k).2.1 +
+                ↑n * ↑(Feasibility.FixedReplay.run M.step O start k).2.2
+Feasibility.Survivors.positive_calls.{u_1} {n : ℕ} {S : Type u_1}
+  {step : S → Feasibility.FixedReplay.Action (Feasibility.BlockWitness.Vec n) S} {start : S} {k : ℕ}
+  {O : Feasibility.FixedReplay.Table (Feasibility.BlockWitness.Vec n)} {ℓ : ℝ} (hn : 0 < n) (hl : 4 ≤ ℓ)
+  (hc : Feasibility.FixedReplay.Correct step start (Feasibility.Survivors.Allowed n ℓ) (Real.exp (-ℓ)))
+  {w : Feasibility.BlockWitness.Vec n}
+  (hw : step (Feasibility.FixedReplay.run step O start k).1 = Feasibility.FixedReplay.Action.output w) :
+  0 < (Feasibility.FixedReplay.run step O start k).2.2
+Feasibility.Survivors.Trial.PartialOp.recognized {a b m D : ℕ} {ι K A : Type} (hD : 2 ≤ D)
+  (lib : ι → Feasibility.Survivors.Trial.PartialOp a b m D) {n : ℕ}
+  (code : K → Feasibility.Survivors.Trial.PartialOp.Command n a b K A ι) :
+  (Feasibility.Survivors.Trial.PartialOp.machine lib code).Recognized
+    (Feasibility.Survivors.Trial.PartialOp.library hD lib)
+Feasibility.Survivors.Trial.WordMachine.paths {n a b u D : ℕ} {K A ι : Type}
+  (M : Feasibility.Survivors.Trial.WordMachine n a b K A ι) (lib : ι → Feasibility.Gate.Graph (Fin a) u D)
+  (hl : M.Library lib) (start : Feasibility.Survivors.Trial.WordMachine.State K A) (m q : ℕ) :
+  ∃ P, Feasibility.Survivors.Trial.RealizesPaths P lib M.step start
+Feasibility.Survivors.Trial.WordMachine.scaled_circuit {n a b m D d q : ℕ} {K H ι : Type} {ℓ R : ℝ}
+  (M : Feasibility.Survivors.Trial.WordMachine n a b K H ι) (lib : ι → Feasibility.Gate.Graph (Fin a) m D) [Fintype ι]
+  (ha : 3 ≤ a) (hm : 2 ≤ m) (hD : 2 ≤ D) (hs : M.Recognized lib) (hR : 0 < R) (hd : 0 < d) (hn : n ≤ 4 * d)
+  (hq : q = Feasibility.Survivors.blockCalls (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D) d ℓ) (r : ℕ) :
+  Feasibility.Survivors.CircuitRuns (Feasibility.Survivors.Trial.ScaleBox.step R M.step)
+    (Feasibility.Survivors.Trial.Basic.extend lib ha hm hD) (Feasibility.Survivors.Trial.WordMachine.cost ι a b m D) d r
+    (Feasibility.Survivors.Trial.Raw.traceSize n q (q + d * q + q * n) * a)
+    (Feasibility.Survivors.Trial.Raw.traceSize n q (q + d * q + q * n))
+    (Feasibility.Survivors.Trial.alternatives d q ((b + 3) ^ (d * q + q)) ℓ) ℓ
+Feasibility.Survivors.Trial.ScaleBox.run_eq.{u_1} {n : ℕ} {S : Type u_1} (R : ℝ)
+  (f : S → Feasibility.FixedReplay.Action (Feasibility.BlockWitness.Vec n) S)
+  (O : Feasibility.FixedReplay.Table (Feasibility.BlockWitness.Vec n)) (s : S) (k : ℕ) :
+  Feasibility.FixedReplay.run (Feasibility.Survivors.Trial.ScaleBox.step R f) O s k =
+    Feasibility.FixedReplay.run f (Feasibility.Survivors.Trial.ScaleBox.oracle R O) s k
+Feasibility.Survivors.Trial.ScaleBox.realize {n q t m D a L : ℕ} {ι S : Type}
+  {lib : ι → Feasibility.Gate.Graph (Fin a) m D} (B : Feasibility.Survivors.Trial.Basic lib) (R : ℝ)
+  {f : S → Feasibility.FixedReplay.Action (Feasibility.BlockWitness.Vec n) S} {s : S}
+  {ps : Fin L → Feasibility.Survivors.Trial.Path n q t a ι} (hR : 0 < R)
+  (hp : Feasibility.Survivors.Trial.RealizesPaths ps lib f s) :
+  Feasibility.Survivors.Trial.RealizesBound (fun j => Feasibility.Survivors.Trial.ScaleBox.compile B R (ps j)) lib
+    (Feasibility.Survivors.Trial.ScaleBox.step R f) s t
+Feasibility.Survivors.Trial.replay_iff.{u_2} {S : Type u_2} {d n k q : ℕ}
+  {step : S → Feasibility.FixedReplay.Action (Feasibility.BlockWitness.Vec n) S}
+  {R : Feasibility.Survivors.Request d (Feasibility.BlockWitness.Vec n) S} {h : 2 * d ≤ n}
+  {T : Feasibility.BlockWitness.Mat d} {ℓ : ℝ}
+  {A : Feasibility.Survivors.Trial.Slots (Feasibility.BlockWitness.Vec n) k}
+  (ha : Feasibility.Survivors.Trial.Enumerates A R.table) (b z : Feasibility.BlockWitness.Vec d) :
+  Feasibility.Survivors.Trial.Replay step h T ℓ q R b z ↔
+    ∃ J,
+      Feasibility.Survivors.Trial.Accepted step R.state (d * q) A
+        (Feasibility.Survivors.Trial.menu h T ℓ b z (Feasibility.Survivors.centroid R.body)) J
+Feasibility.Survivors.Trial.Raw.pipeline_maps {d n q a g t m D s : ℕ} {ι : Type}
+  (F : Feasibility.Gate.Circuit (Feasibility.Survivors.Trial.Raw.Atom d) ι g a)
+  (O : Feasibility.Survivors.Trial.Raw.Wire n q → Feasibility.Survivors.Trial.Raw.Atom d ⊕ Fin g)
+  (P : Feasibility.Survivors.Trial.Path n q t a ι)
+  (Z : Feasibility.Gate.Circuit (Feasibility.Survivors.Trial.Arithmetic.After n q) ι s a)
+  (lib : ι → Feasibility.Gate.Graph (Fin a) m D) (A b : Feasibility.BlockWitness.Vec d)
+  (C : Fin q → Feasibility.FixedReplay.Cut (Feasibility.BlockWitness.Vec n))
+  (hf :
+    ∀ (C' : Fin q → Feasibility.FixedReplay.Cut (Feasibility.BlockWitness.Vec n)),
+      (∃ y,
+          F.Run lib (Feasibility.Survivors.Trial.Raw.read A b) y ∧
+            Feasibility.Survivors.Trial.Raw.claims O (Feasibility.Survivors.Trial.Raw.read A b) y = C') ↔
+        C' = C)
+  (hz :
+    ∀ (W : Fin q → Feasibility.BlockWitness.Vec n),
+      (∃ u, Z.Run lib (Feasibility.Survivors.Trial.Arithmetic.after C W) u) ↔
+        ∀ (i : Fin q), ↑i < P.length → Feasibility.FixedReplay.Reject (C i) (W i))
+  (W : Fin q → Feasibility.BlockWitness.Vec n) :
+  (∃ Y,
+      (Feasibility.Survivors.Trial.Raw.pipeline F O P Z).Run lib (Feasibility.Survivors.Trial.Raw.read A b) Y ∧
+        ∀ (i : Fin q),
+          ↑i < P.length →
+            Feasibility.Survivors.Trial.vec
+                (Feasibility.Gate.Circuit.value (Feasibility.Survivors.Trial.Raw.read A b) Y ∘
+                  Feasibility.Survivors.Trial.Raw.points O P s i) =
+              W i) ↔
+    ∃ z,
+      P.Run lib C z ∧
+        (∀ (i : Fin q), ↑i < P.length → P.queries C z i = W i) ∧
+          ∀ (i : Fin q), ↑i < P.length → Feasibility.FixedReplay.Reject (C i) (W i)
+Feasibility.Survivors.Trial.assembled_bound {d r n q h g a m D k L b m₀ D₀ : ℕ} {ι κ S : Type} {ℓ : ℝ}
+  {T : Feasibility.BlockWitness.Mat d} {R : Feasibility.Survivors.Request d (Feasibility.BlockWitness.Vec n) S}
+  {step : S → Feasibility.FixedReplay.Action (Feasibility.BlockWitness.Vec n) S} {t : ℕ}
+  (P : Fin L → Feasibility.Survivors.Trial.Path n q t b κ)
+  (A : Feasibility.Survivors.Trial.Slots (Feasibility.BlockWitness.Vec n) k)
+  (F : Fin L → (Fin q → Feasibility.Survivors.Trial.Label d k) → Feasibility.Survivors.Trial.Image d r n q h g a ι)
+  (lib : ι → Feasibility.Gate.Graph (Fin a) m D) (tiny : κ → Feasibility.Gate.Graph (Fin b) m₀ D₀) (bound : 2 * d ≤ n)
+  (ha : Feasibility.Survivors.Trial.Admissible R T ℓ r q) (hd : d = 2 * r)
+  (hen : Feasibility.Survivors.Trial.Enumerates A R.table)
+  (hp : Feasibility.Survivors.Trial.RealizesBound P tiny step R.state (d * q))
+  (hf :
+    ∀ (j : Fin L) (J : Fin q → Feasibility.Survivors.Trial.Label d k),
+      (F j J).Implements lib (P j) tiny bound ha hd A J) :
+  (Feasibility.Survivors.Trial.assembled P A (ha.frozen hd) F).Realizes lib step bound ha hd
+Feasibility.Survivors.Trial.scaled_runs {d n r q a m D : ℕ} {ι S : Type}
+  {step : S → Feasibility.FixedReplay.Action (Feasibility.BlockWitness.Vec n) S}
+  {lib : ι → Feasibility.Gate.Graph (Fin a) m D} [Fintype ι] (B : Feasibility.Survivors.Trial.Basic lib) (hd : 0 < d)
+  (hn : n ≤ 4 * d) (hm : 0 < m) (hD : 0 < D) (b : ℕ) (ℓ : ℝ)
+  (hq : q = Feasibility.Survivors.blockCalls (Feasibility.Survivors.Trial.resource a b m D (Fintype.card ι)) d ℓ)
+  (hp : ∀ (s : S), ∃ P, Feasibility.Survivors.Trial.RealizesBound P lib step s (d * q)) :
+  Feasibility.Survivors.CircuitRuns step lib (Feasibility.Survivors.Trial.resource a b m D (Fintype.card ι)) d r
+    (Feasibility.Survivors.Trial.Raw.traceSize n q (q + d * q + q * n) * a)
+    (Feasibility.Survivors.Trial.Raw.traceSize n q (q + d * q + q * n))
+    (Feasibility.Survivors.Trial.alternatives d q ((b + 3) ^ (d * q + q)) ℓ) ℓ
+Feasibility.Survivors.CircuitRuns.reduction {n r d h g a m D L c : ℕ} {ℓ : ℝ} {S ι : Type} [Fintype ι] [Nonempty ι]
+  {step : S → Feasibility.FixedReplay.Action (Feasibility.BlockWitness.Vec n) S}
+  {lib : ι → Feasibility.Gate.Graph (Fin a) m D} (M : Feasibility.Survivors.CircuitRuns step lib c d (r + 1) h g L ℓ)
+  (hn :
+    Feasibility.BlockWitness.Cube.cutoff (Feasibility.BlockWitness.Cube.allowance (Feasibility.Survivors.budget c)) ≤
+      ↑n)
+  (hl : ↑n ≤ ℓ) (hr : r + 1 = n / 4) (hd : d = 2 * (r + 1)) :
+  Feasibility.BlockWitness.Bounds (Feasibility.Survivors.Trial.family hd h g lib) (Feasibility.Survivors.budget c)
+      (L * Fintype.card (Feasibility.Survivors.Trial.CodeList g m D)) (Feasibility.Survivors.blockCalls c d ℓ) ℓ ∧
+    Feasibility.BlockWitness.Paths (Feasibility.Survivors.Trial.family hd h g lib)
+      (L * Fintype.card (Feasibility.Survivors.Trial.CodeList g m D)) ℓ
+      (Feasibility.Survivors.RequestGood step (r + 1) d (Feasibility.Survivors.budget c) ℓ)
+Feasibility.BlockWitness.uniform_matrix.{u_1} {d n r h p c B D C L : ℕ} {ℓ : ℝ} {S : Type u_1}
+  {Good : Feasibility.BlockWitness.Cube.MatrixDraw d → S → Prop}
+  (s : Feasibility.BlockWitness.System d (r + 1) h p c B D) (hC : 0 < C)
+  (hn : Feasibility.BlockWitness.Cube.cutoff (Feasibility.BlockWitness.Cube.allowance C) ≤ ↑n) (hl : ↑n ≤ ℓ)
+  (hr : r + 1 = n / 4) (hd : d = 2 * (r + 1))
+  (hsize :
+    Feasibility.BlockWitness.Bounds s C L
+      (Feasibility.Survivors.calls d ℓ (Feasibility.BlockWitness.Cube.rate (Feasibility.BlockWitness.Cube.allowance C)))
+      ℓ)
+  (hp : Feasibility.BlockWitness.Paths s L ℓ Good) : ∃ u, ∀ (a : S), Good u a
+Feasibility.BlockWitness.Cube.finite_regime {d q C labels B : ℕ} {ℓ : ℝ} {n h v p : ℕ} (hC : 0 < C)
+  (hn : Feasibility.BlockWitness.Cube.cutoff (Feasibility.BlockWitness.Cube.allowance C) ≤ ↑n) (hnd : ↑n / 4 ≤ ↑d)
+  (hdn : d ≤ n) (hl : ↑n ≤ ℓ)
+  (hq :
+    q =
+      Feasibility.Survivors.calls d ℓ (Feasibility.BlockWitness.Cube.rate (Feasibility.BlockWitness.Cube.allowance C)))
+  (ht : 0 < labels) (he : labels ≤ Fintype.card (Feasibility.BlockWitness.Cube.Pattern d q C ℓ))
+  (hh : h ≤ C * (2 * d * q + d)) (hB : 0 < B) (hb : B ≤ Fintype.card (Feasibility.BlockWitness.Cube.Description d C))
+  (hv : v ≤ C * d ^ 2 * (q + 1)) (hp : p ≤ C) :
+  0 < Feasibility.BlockWitness.Cube.rate (Feasibility.BlockWitness.Cube.allowance C) ∧
+    8 ≤ Feasibility.BlockWitness.Cube.rate (Feasibility.BlockWitness.Cube.allowance C) * ↑n ∧
+      8192 * (Real.log ↑d + 1) ≤ ℓ ∧
+        16 * h ≤ d ^ 2 ∧ Real.log ↑labels ≤ ↑d * ℓ / 128 ∧ Real.log ↑B + ↑v * Real.log (3 * ↑p) ≤ ↑d ^ 2 * ℓ / 1024
+Feasibility.BlockWitness.System.covering {d r h p c B D k : ℕ} (s : Feasibility.BlockWitness.System d r h p c B D)
+  {ρ : ℝ} (hρ : 0 < ρ) (hd : d = 2 * r) (hk : k + r ^ 2 = d ^ 2 + d * r + h + r) :
+  ∃ fiber grid,
+    (∀ (U : Feasibility.BlockWitness.Mat d) (bvec : Fin r → Feasibility.BlockWitness.Vec d),
+        Feasibility.BlockWitness.projectedRegular s.relation k U bvec →
+          ∀ᶠ (j : ℕ) in Filter.atTop,
+            ∃ z ∈ fiber j, Feasibility.BlockWitness.Close ρ (Feasibility.BlockWitness.point U bvec) z) ∧
+      ∀ (j : ℕ),
+        ∀ z ∈ fiber j,
+          (∀ (i : Fin d × Fin d ⊕ Fin r × Fin d), |z i| ≤ 2) → ∃ i, Feasibility.BlockWitness.Close ρ z (grid j i)
+Feasibility.Grid.uniform {I J O : Type} [Fintype I] [Fintype J] {D k B : ℕ} {ρ : ℝ} (F : Fin B → (I → ℝ) → J → ℝ)
+  (e : O → I) (hF : ∀ (b : Fin B) (j : J), Feasibility.Grid.Poly D fun x => F b x j)
+  (hdim : Fintype.card I = Fintype.card J + k) (hρ : 0 < ρ) :
+  ∃ fiber g,
+    (∀ (b : Fin B) (x : I → ℝ),
+        Feasibility.Grid.Regular (F b) x → ∀ᶠ (n : ℕ) in Filter.atTop, ∃ z ∈ fiber n, ∀ (i : O), |x (e i) - z i| ≤ ρ) ∧
+      ∀ (n : ℕ), ∀ z ∈ fiber n, (∀ (i : O), |z i| ≤ 2) → ∃ j, ∀ (i : O), |z i - g n j i| ≤ ρ
+Feasibility.Grid.cell_count {I J : Type} [Fintype I] [Fintype J] {L D k : ℕ} {F : (I → ℝ) → J → ℝ} {y : J → ℝ} {ρ : ℝ}
+  (hF : ∀ (j : J), Feasibility.Grid.Poly D fun x => F x j) (hρ : 0 < ρ) (hL : 0 < L)
+  (hs : Feasibility.Grid.Sparse F ρ L k y) (V : Set I) :
+  Fintype.card ↑(Feasibility.Grid.occupied V ρ L F y) ≤ (3 * (2 * D + 1)) ^ Fintype.card I * L ^ k
+Feasibility.Grid.perturb {I J : Type} [Fintype I] [Fintype J] {D k : ℕ} {F : (I → ℝ) → J → ℝ}
+  (hF : ∀ (j : J), Feasibility.Grid.Poly D fun x => F x j) (hdim : Fintype.card I = Fintype.card J + k) (ρ : ℝ)
+  (L : ℕ) : ∃ y, (∀ (n : ℕ), Feasibility.Grid.Sparse F ρ L k (y n)) ∧ Filter.Tendsto y Filter.atTop (nhds 0)
+Feasibility.Grid.approx {I J : Type} [Fintype I] [Fintype J] {D : ℕ} {F : (I → ℝ) → J → ℝ} {ρ : ℝ}
+  (hF : ∀ (j : J), Feasibility.Grid.Poly D fun x => F x j) {x : I → ℝ} (hx : Feasibility.Grid.Regular F x)
+  {y : ℕ → J → ℝ} (hy : Filter.Tendsto y Filter.atTop (nhds 0)) (hρ : 0 < ρ) :
+  ∀ᶠ (n : ℕ) in Filter.atTop, ∃ w, F w = y n ∧ ∀ (i : I), |x i - w i| ≤ ρ
+Feasibility.Grid.root_bound {I : Type} [Fintype I] {A : Type} [Fintype A] (X : A → I → ℝ) (hx : Function.Injective X)
+  (p : ℕ) (eqs : ∀ (i : I), ∃ k f, k < p ∧ Feasibility.Grid.Poly k f ∧ ∀ (a : A), X a i ^ p = f (X a)) :
+  Fintype.card A ≤ p ^ Fintype.card I
+Feasibility.Gate.Graph.lift {σ : Type} {m D : ℕ} (G : Feasibility.Gate.Graph σ m D) (x : σ → ℝ) (z : ℝ)
+  (h : G.Valid x z) : ∃ q, G.Certifies q x z
+Feasibility.Gate.Circuit.lift {σ ι : Type} {a n m D : ℕ} (C : Feasibility.Gate.Circuit σ ι n a)
+  (L : ι → Feasibility.Gate.Graph (Fin a) m D) (hC : C.Earlier) (x : σ → ℝ) (y : Fin n → ℝ) (hr : C.Run L x y) :
+  ∃ q,
+    C.Cert L q x y ∧
+      (∀ (i : Fin n), (C.eqn L q i).totalDegree ≤ D) ∧
+        C.equations L q x y = 0 ∧ Function.Bijective ⇑(fderiv ℝ (C.equations L q x) y)
+Feasibility.Gate.Circuit.run_iff {σ ι : Type} {r p a n m D M Z K : ℕ} (C : Feasibility.Gate.Circuit σ ι n a)
+  (L : ι → Feasibility.Gate.Graph (Fin a) m D) (e : Feasibility.Gate.Circuit.Layout p r n)
+  (v : Feasibility.Gate.Circuit.Sources σ r) (R : Feasibility.Gate.Circuit.Extra p M Z K D) (hC : C.Earlier)
+  (x : Feasibility.BlockWitness.Vec p) :
+  (∃ q, x ∈ (C.branch L q e v R hC).path) ↔ C.Run L (v.read (Feasibility.Gate.Circuit.input e x)) (e x).2 ∧ R.Valid x
+Feasibility.Gate.Branch.select.{v, u_1, u_2, u_3, u_4, u_5} {X : Type v} {E : Type u_1} {F : Type u_2} {ι : Type u_3}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup F]
+  [NormedSpace ℝ F] [FiniteDimensional ℝ X] [FiniteDimensional ℝ E] {u : X → E} {J : Type u_4} {K : Type u_5}
+  [Fintype K] [Countable ι] (branches : ι → Feasibility.Gate.Branch u F J K) (hu : ∀ (x : X), AnalyticAt ℝ u x)
+  {U : Set E} (hoU : IsOpen U) (hne : U.Nonempty) (hcover : ∀ t ∈ U, ∃ i, ∃ x ∈ (branches i).path, u x = t) :
+  ∃ i x, u x ∈ U ∧ x ∈ (branches i).path ∧ (branches i).sheet x ⊆ closure ((branches i).sheet x ∩ (branches i).path)
+Feasibility.Gate.compact_score {J K A : Type} [Fintype A] {p c m D : ℕ}
+  {u : Feasibility.BlockWitness.Vec p → Feasibility.BlockWitness.Vec m}
+  (B : Feasibility.Gate.Branch u (Feasibility.BlockWitness.Vec c) J K) (P : A → (Fin p → ℝ) → ℝ)
+  (hW : ∀ (x : Feasibility.BlockWitness.Vec p), x ∈ B.W ↔ ∀ (i : A), 0 < P i x)
+  (hP : ∀ (i : A), Feasibility.Grid.Poly D (P i)) {x : Feasibility.BlockWitness.Vec p} (hx : x ∈ B.level) {a : ℝ}
+  (ha : 0 < a) : IsCompact {z | z ∈ B.sheet x ∧ a ≤ Feasibility.Gate.score P D z}
+Feasibility.Gate.Wires.degree {I : Type} {p n D : ℕ} (P : Fin n → (Fin p → ℝ) → ℝ)
+  (hP : ∀ (i : Fin n), Feasibility.Grid.Poly D (P i)) (X : (I → ℝ) → Feasibility.BlockWitness.Vec p)
+  (Z : (I → ℝ) → Feasibility.BlockWitness.Vec (n + 1)) (hX : ∀ (i : Fin p), Feasibility.Grid.Poly 1 fun a => X a i)
+  (hZ : ∀ (i : Fin (n + 1)), Feasibility.Grid.Poly 1 fun a => Z a i) (j : Fin (n + 1)) :
+  Feasibility.Grid.Poly (2 * D + 3) fun a => (Feasibility.Gate.Wires.build P hP).equations (X a, Z a) j
+Feasibility.Gate.Template.bounded {d r h p c a D : ℕ} (M : Feasibility.Gate.Template d r h p c a D) {I : Type}
+  [Fintype I] (t : (I → ℝ) → Feasibility.Gate.Context d r h) (y : (I → ℝ) → Feasibility.BlockWitness.Vec (p + (a + 1)))
+  (ht : Feasibility.Grid.VectorPoly 1 t) (hy : Feasibility.Grid.VectorPoly 1 y) :
+  Feasibility.Grid.VectorPoly (2 * D + 3) fun x => M.extend (t x) (y x)
+Feasibility.BlockWitness.criticalTilts_null {m : ℕ} (g : Feasibility.BlockWitness.Vec m → ℝ) :
+  MeasureTheory.volume (Feasibility.BlockWitness.criticalTilts g) = 0
+Feasibility.BlockWitness.Sheet.Level.common_kkt {r p c m : ℕ} {δ : ℝ}
+  (S : Fin r → Feasibility.BlockWitness.Sheet (Feasibility.BlockWitness.Vec p) m δ) (F : (i : Fin r) → (S i).Level c)
+  (hδ : 0 < δ) :
+  ∃ η y l,
+    ∀ (i : Fin r),
+      y i ∈ (S i).D ∧
+        IsMaxOn ((S i).objective η) (S i).D (y i) ∧
+          (F i).kkt η (y i, l i) = 0 ∧
+            HasFDerivAt ((F i).kkt η) (fderiv ℝ ((F i).kkt η) (y i, l i)) (y i, l i) ∧
+              Function.Bijective ⇑((F i).jac (y i) η (l i))
+Feasibility.BlockWitness.Assembly.realize {d r h p c B D : ℕ} {ℓ : ℝ}
+  {S : Feasibility.BlockWitness.System d r h p c B D} {T : Feasibility.BlockWitness.Mat d}
+  {ω : Fin r → Feasibility.BlockWitness.Cube.NoisyDraw d} (V : Feasibility.BlockWitness.Assembly S T ω ℓ) {t : ℝ}
+  {k : ℕ} (ht : 0 < t)
+  (hs :
+    Feasibility.BlockWitness.Separated (Feasibility.BlockWitness.samples Feasibility.BlockWitness.Cube.noisyVector r ω)
+      t)
+  (hd : d = 2 * r) (hr : 4 ≤ r) (hh : 16 * h ≤ d ^ 2) (hk : k + r ^ 2 = d ^ 2 + d * r + h + r) :
+  ∃ w,
+    (∀ (i : Fin r),
+        ‖w i + T (Feasibility.BlockWitness.samples Feasibility.BlockWitness.Cube.noisyVector r ω i)‖ ≤
+          2 * Real.exp (-ℓ / 4)) ∧
+      ∀ (U : Feasibility.BlockWitness.Mat d),
+        (∀ (i : Fin r), U (Feasibility.BlockWitness.samples Feasibility.BlockWitness.Cube.noisyVector r ω i) = -w i) →
+          Feasibility.BlockWitness.projectedRegular S.relation k U
+            (Feasibility.BlockWitness.samples Feasibility.BlockWitness.Cube.noisyVector r ω)
+Feasibility.BlockWitness.Recipe.degree {d r h p c D : ℕ} {I : Type} [Fintype I]
+  (P : Feasibility.BlockWitness.Recipe d r h p c D) (hD : 1 ≤ D)
+  {z : (I → ℝ) → Feasibility.BlockWitness.Variables d r h (Feasibility.BlockWitness.LocalPair p c)}
+  (hz : Feasibility.Grid.VectorPoly 1 z) : Feasibility.Grid.VectorPoly (D + 1) fun x => P.eqn (z x)
+Feasibility.BlockWitness.Cube.joint {d : ℕ} (hd : 0 < d) (r : ℕ) :
+  Feasibility.BlockWitness.BoxDensity
+    ((Feasibility.BlockWitness.Cube.matrixLaw hd).prod
+      (Feasibility.BlockWitness.iid (Feasibility.BlockWitness.Cube.trial d) r))
+    (fun x =>
+      Feasibility.BlockWitness.point (Feasibility.BlockWitness.Cube.matrix x.1)
+        (Feasibility.BlockWitness.samples Feasibility.BlockWitness.Cube.vector r x.2))
+    ((2 * ↑d ^ 2) ^ d ^ 2)
+Feasibility.Free.Data.exists_candidate.{u_1, u_2} {d : Type u_1} {ι : Type u_2} [Fintype d] [DecidableEq d] [Fintype ι]
+  (P : Feasibility.Free.Data d ι) {B : ℝ} (hb : P.live B) : ∃ i, P.candidate i
+Feasibility.Free.Data.picked.{u_1, u_2} {d : Type u_1} {ι : Type u_2} [Fintype d] [DecidableEq d] [Fintype ι]
+  (P : Feasibility.Free.Data d ι) {B : ℝ} (hb : P.live B) : P.good P.pick
+Feasibility.Free.Data.Observable.pick.{u_1, u_2, u_3} {d : Type u_1} {ι : Type u_2} [Fintype d] [DecidableEq d]
+  [Fintype ι] {T : Type u_3} [MeasurableSpace T] {P : T → Feasibility.Free.Data d ι}
+  (hP : Feasibility.Free.Data.Observable P) : Measurable fun t => (P t).pick
+Feasibility.Free.Data.Observable.insert.{u_1, u_2, u_4} {d : Type u_1} {ι : Type u_2} {T : Type u_4} [MeasurableSpace T]
+  {P : T → Feasibility.Free.Data d ι} [Fintype d] [DecidableEq d] [Fintype ι] (hP : Feasibility.Free.Data.Observable P)
+  (x a : T → d → ℝ) (hx : Measurable x) (ha : Measurable a) (hne : ∀ (t : T), a t ≠ 0) :
+  Feasibility.Free.Data.Observable fun t => (P t).insert (x t) (a t) ⋯
+Feasibility.Free.Plan.query_prefix {X A Y : Type} {allowed : X → Prop} (p : Feasibility.Free.Plan allowed A Y)
+  (s r : ℕ → A) (i : ℕ) (h : ∀ j < i, s j = r j) : p.query s i = p.query r i
+Feasibility.Free.Plan.Joint.action.{u_1} {X A Y : Type} {allowed : X → Prop} {T : Type u_1} [MeasurableSpace T]
+  [MeasurableSpace X] [MeasurableSpace A] [MeasurableSpace Y] [Inhabited X] [Inhabited A]
+  {p : T → Feasibility.Free.Plan allowed A Y} (hp : Feasibility.Free.Plan.Joint p) :
+  Measurable fun z => (p z.1).action z.2
+Feasibility.Free.Plan.Joint.program.{u_1} {X : Type} {allowed : X → Prop} {T : Type u_1} [MeasurableSpace T]
+  [MeasurableSpace X] [Inhabited X] {p : T → Feasibility.Free.Plan allowed (Option X) (Option X)}
+  (hp : Feasibility.Free.Plan.Joint p) : Measurable fun z => (p z.1).program z.2
+Feasibility.Free.Plan.Joint.query.{u_1, u_2} {X A Y : Type} {allowed : X → Prop} {T : Type u_1} {Ω : Type u_2}
+  [MeasurableSpace T] [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace A] [MeasurableSpace Y]
+  {p : T → Feasibility.Free.Plan allowed A Y} {t : Ω → T} {F : Ω → X → A} (hp : Feasibility.Free.Plan.Joint p)
+  (ht : Measurable t) (hF : Measurable fun z => F z.1 z.2) (a : A) (i : ℕ) :
+  Measurable fun u => (p (t u)).query (Feasibility.Free.Plan.answers (F u) a (p (t u))) i
+Feasibility.Free.Plan.Joint.eval.{u_1, u_2} {X A Y : Type} {allowed : X → Prop} {T : Type u_1} {Ω : Type u_2}
+  [MeasurableSpace T] [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace A] [MeasurableSpace Y]
+  {p : T → Feasibility.Free.Plan allowed A Y} {t : Ω → T} {F : Ω → X → A} [Nonempty A]
+  (hp : Feasibility.Free.Plan.Joint p) (ht : Measurable t) (hF : Measurable fun z => F z.1 z.2) :
+  Measurable fun u => Feasibility.Free.Plan.eval (F u) (p (t u))
+Feasibility.Free.Adaptive.measurable_eval.{u_1} {X A Y : Type} {allowed : X → Prop} {T : Type} {Ω : Type u_1}
+  [MeasurableSpace T] [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace A] [MeasurableSpace Y] [Nonempty A]
+  {k : T → (X → A) → Y × ℕ} {t : Ω → T} {F : Ω → X → A} (hk : Feasibility.Free.Adaptive allowed k) (ht : Measurable t)
+  (hF : Measurable fun z => F z.1 z.2) : Measurable fun u => k (t u) (F u)
+Feasibility.Free.Adaptive.bind {T X A Y Z : Type} [MeasurableSpace T] [MeasurableSpace X] [MeasurableSpace A]
+  [MeasurableSpace Y] [MeasurableSpace Z] {allowed : X → Prop} {k : T → (X → A) → Y × ℕ}
+  (hk : Feasibility.Free.Adaptive allowed k) (f : T → Y → (X → A) → Z × ℕ)
+  (hf : Feasibility.Free.Adaptive allowed fun s => f s.1 s.2) :
+  Feasibility.Free.Adaptive allowed fun t F =>
+    let p := k t F;
+    let r := f t p.1 F;
+    (r.1, p.2 + r.2)
+Feasibility.Free.log_adaptive {d A Y T : Type} [Fintype d] [DecidableEq d] [MeasurableSpace A] [MeasurableSpace Y]
+  [MeasurableSpace T] {allowed : Feasibility.Free.V d → Prop}
+  {step : (Feasibility.Free.V d → A) → Feasibility.Free.V d → Feasibility.Free.V d × Y} {paid : Y → Bool}
+  (hs : Feasibility.Free.Adaptive allowed fun q F => (step F q, if paid (step F q).2 = true then 1 else 0))
+  (o : T → Feasibility.Free.V d) (ho : Measurable o) (D r : ℝ) :
+  Feasibility.Free.Adaptive allowed fun t F =>
+    Feasibility.Free.audit paid (Feasibility.Free.logSearch (step F) (o t) D r)
+Feasibility.Free.separation_adaptive {d : Type} [Fintype d] [DecidableEq d] (o : Feasibility.Free.V d) (D r : ℝ) :
+  Feasibility.Free.Adaptive (fun x => True) fun x O => Feasibility.Free.decideBall O o D r
+Feasibility.Free.ordinary_adaptive {d : Type} [Fintype d] [DecidableEq d] (D G δ : ℝ) :
+  Feasibility.Free.Adaptive (fun q => ‖q‖ ≤ D) fun x F => Feasibility.Free.ordinary F D G δ
+Feasibility.Free.strong_adaptive {d : Type} [Fintype d] [DecidableEq d] (D G μ δ : ℝ) :
+  Feasibility.Free.Adaptive (fun q => ‖q‖ ≤ D) fun x F =>
+    Feasibility.FreeLipschitz.runCount (Feasibility.Free.solve F D G) (↑(Fintype.card d)) D G μ δ
+Feasibility.Free.Lift.loop_adaptive {d T : Type} [Fintype d] [MeasurableSpace T] [DecidableEq d] {ι : Type} [Fintype ι]
+  {o y : T → Feasibility.Free.V d} {F : T → ℝ} {P : T → Feasibility.Free.Data (d ⊕ Unit) ι} (ho : Measurable o)
+  (hy : Measurable y) (hF : Measurable F) (hP : Feasibility.Free.Data.Observable P) (L : ℝ) (k : ℕ) :
+  Feasibility.Free.Lift.SmoothFamily d fun t O => ((Feasibility.Free.Lift.loop O (o t) L k (P t) (y t) (F t)).1, k)
+Feasibility.Free.Lift.plain_adaptive {d T : Type} [Fintype d] [MeasurableSpace T] [DecidableEq d]
+  {o : T → Feasibility.Free.V d} (ho : Measurable o) (D L δ : ℝ) :
+  Feasibility.Free.Lift.SmoothFamily d fun t O => Feasibility.Free.Lift.plain O (o t) D L δ
+Feasibility.Free.Lift.strong_adaptive {d T : Type} [Fintype d] [MeasurableSpace T] [DecidableEq d]
+  {o : T → Feasibility.Free.V d} (ho : Measurable o) (D L μ δ : ℝ) :
+  Feasibility.Free.Lift.SmoothFamily d fun t O => Feasibility.Free.Lift.strong O (o t) D L μ δ
+Feasibility.MeasurableQuery.certify {X A Y : Type} [MeasurableSpace X] [MeasurableSpace A] [MeasurableSpace Y]
+  [Inhabited X] [Inhabited A] {allowed : X → Prop} {g : (X → A) → Y × ℕ}
+  (hg : Feasibility.Free.Adaptive allowed fun x => g) : Feasibility.MeasurableQuery.Strategy allowed g
+Feasibility.MeasurableQuery.separation {n : ℕ} {r : ℝ} (hn : 0 < n) (hr : 0 < r) (D : ℝ) :
+  ∃ algorithm,
+    Feasibility.Free.Access (fun x => True) algorithm ∧
+      Feasibility.MeasurableQuery.Strategy (fun x => True) algorithm ∧
+        ∀ (S : Set (Feasibility.Free.V (Fin n))) (O : Feasibility.Free.V (Fin n) → Option (Feasibility.Free.V (Fin n))),
+          Feasibility.Free.valid S O →
+            let p := algorithm O;
+            ((∃ u, p.1 = some u ∧ u ∈ S) ∨
+                p.1 = none ∧ ¬∃ z, ‖z‖ ≤ D ∧ ∀ (u : Feasibility.Free.V (Fin n)), ‖u - z‖ ≤ r → u ∈ S) ∧
+              1 + ↑p.2 ≤ Feasibility.Query.upper * (1 + Feasibility.Profile.cost (↑n) (D ^ 2 / r ^ 2))
+Feasibility.MeasurableQuery.lipschitz {n : ℕ} {G δ : ℝ} (hn : 0 < n) (D : ℝ) (hG : 0 ≤ G) (hδ : 0 < δ) :
+  ∃ algorithm,
+    Feasibility.Free.Access (fun q => ‖q‖ ≤ D) algorithm ∧
+      Feasibility.MeasurableQuery.Strategy (fun q => ‖q‖ ≤ D) algorithm ∧
+        ∀ (f : Feasibility.Free.V (Fin n) → ℝ) (F : Feasibility.Free.V (Fin n) → ℝ × Feasibility.Free.V (Fin n))
+          (y : Feasibility.Free.V (Fin n)),
+          Feasibility.Free.exactOracle f D F →
+            Feasibility.Reductions.Regular f G D →
+              ‖y‖ ≤ D →
+                let p := algorithm F;
+                ‖p.1‖ ≤ D ∧
+                  f p.1 - f y ≤ δ ∧
+                    1 + ↑p.2 ≤ Feasibility.Query.upper * (1 + Feasibility.Profile.cost (↑n) ((G * D / δ) ^ 2))
+Feasibility.MeasurableQuery.lipschitz_strong {n : ℕ} {D G μ δ : ℝ} (hn : 0 < n) (hμ : 0 < μ) (hD : 0 < D)
+  (hd : μ * D ≤ G / 2) (hδ : 0 < δ) :
+  ∃ algorithm,
+    Feasibility.Free.Access (fun q => ‖q‖ ≤ D) algorithm ∧
+      Feasibility.MeasurableQuery.Strategy (fun q => ‖q‖ ≤ D) algorithm ∧
+        ∀ (f : Feasibility.Free.V (Fin n) → ℝ) (F : Feasibility.Free.V (Fin n) → ℝ × Feasibility.Free.V (Fin n))
+          (y : Feasibility.Free.V (Fin n)),
+          Feasibility.Free.exactOracle f D F →
+            Feasibility.Reductions.Regular f G D →
+              ‖y‖ ≤ D →
+                (ConvexOn ℝ {u | ‖u‖ ≤ D} fun u => f u - μ / 2 * ‖u‖ ^ 2) →
+                  (∀ (u : Feasibility.Free.V (Fin n)), ‖u‖ ≤ D → f y ≤ f u) →
+                    let p := algorithm F;
+                    ‖p.1‖ ≤ D ∧
+                      f p.1 - f y ≤ δ ∧
+                        1 + ↑p.2 ≤
+                          Feasibility.Query.upper *
+                            (1 + Feasibility.Profile.cost (↑n) (min ((G * D / δ) ^ 2) (G ^ 2 / (μ * δ))))
+Feasibility.MeasurableQuery.smooth {n : ℕ} {D L δ : ℝ} (hn : 0 < n) (o : Feasibility.Query.Space n) (hD : 0 ≤ D)
+  (hL : 0 ≤ L) (hδ : 0 < δ) :
+  ∃ algorithm,
+    Feasibility.Free.Access (fun x => True) algorithm ∧
+      Feasibility.MeasurableQuery.Strategy (fun x => True) algorithm ∧
+        ∀ (f : Feasibility.Query.Space n → ℝ) (g : Feasibility.Query.Space n → Feasibility.Query.Space n)
+          (x : Feasibility.Query.Space n),
+          (∀ (z : Feasibility.Query.Space n), HasFDerivAt f ((innerSL ℝ) (g z)) z) →
+            ConvexOn ℝ Set.univ f →
+              (∀ (z y : Feasibility.Query.Space n), ‖g z - g y‖ ≤ L * ‖z - y‖) →
+                (∀ (z : Feasibility.Query.Space n), f x ≤ f z) →
+                  ‖o - x‖ ≤ D →
+                    let p := algorithm (Feasibility.Free.Lift.oracle f g);
+                    f p.1 - f x ≤ δ ∧
+                      1 + ↑p.2 ≤ Feasibility.Query.upper * (1 + Feasibility.Profile.cost (↑n) (D * √(L / δ)))
+Feasibility.MeasurableQuery.smooth_strong {n : ℕ} {D L μ δ : ℝ} (hn : 0 < n) (o : Feasibility.Query.Space n)
+  (hD : 0 ≤ D) (hμ : 0 < μ) (hr : 2 ≤ L / μ) (hδ : 0 < δ) :
+  ∃ algorithm,
+    Feasibility.Free.Access (fun x => True) algorithm ∧
+      Feasibility.MeasurableQuery.Strategy (fun x => True) algorithm ∧
+        ∀ (f : Feasibility.Query.Space n → ℝ) (g : Feasibility.Query.Space n → Feasibility.Query.Space n)
+          (x : Feasibility.Query.Space n),
+          (∀ (z : Feasibility.Query.Space n), HasFDerivAt f ((innerSL ℝ) (g z)) z) →
+            (ConvexOn ℝ Set.univ fun z => f z - μ / 2 * ‖z‖ ^ 2) →
+              (∀ (z y : Feasibility.Query.Space n), ‖g z - g y‖ ≤ L * ‖z - y‖) →
+                (∀ (z : Feasibility.Query.Space n), f x ≤ f z) →
+                  ‖o - x‖ ≤ D →
+                    let p := algorithm (Feasibility.Free.Lift.oracle f g);
+                    let b := min ↑n √(L / μ);
+                    f p.1 - f x ≤ δ ∧
+                      1 + ↑p.2 ≤ Feasibility.Query.upper * (1 + Feasibility.Profile.cost b (D * √(L / δ)))
+Feasibility.MeasurableSolves.separation_solves.{u_1} {n : ℕ} {r : ℝ} {Ω : Type u_1} [MeasurableSpace Ω]
+  (ν : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (D : ℝ) (hr : 0 < r) :
+  ∃ p,
+    (Measurable fun z => p z.2) ∧
+      Feasibility.Separation.Solves ν (fun x => p) D r
+        (Feasibility.Free.factor * (1 + Feasibility.Profile.cost (↑n) (D ^ 2 / r ^ 2)))
+Feasibility.MeasurableSolves.lipschitz_solves.{u_1} {n : ℕ} {G δ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω]
+  (ν : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (D : ℝ) (hG : 0 ≤ G) (hδ : 0 < δ) :
+  ∃ t,
+    (Feasibility.Free.ObservablePolicy (fun q => ‖q‖ ≤ D) (fun x => Feasibility.Free.Plan.policy) fun x => t) ∧
+      Feasibility.LipschitzLower.Solves ν (fun x => Feasibility.Free.Plan.policy) (fun x => t) 0 G D δ
+        (4 * Feasibility.Free.factor * (1 + Feasibility.Profile.cost (↑n) ((G * D / δ) ^ 2)))
+Feasibility.MeasurableSolves.strong_lipschitz_solves.{u_1} {n : ℕ} {D G μ δ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω]
+  (ν : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (hμ : 0 < μ) (hG : 0 < G)
+  (hcond : μ * D ≤ G / 2) (hδ : 0 < δ) :
+  ∃ t,
+    (Feasibility.Free.ObservablePolicy (fun q => ‖q‖ ≤ D) (fun x => Feasibility.Free.Plan.policy) fun x => t) ∧
+      Feasibility.LipschitzLower.Solves ν (fun x => Feasibility.Free.Plan.policy) (fun x => t) μ G D δ
+        (200 * Feasibility.Free.factor * (1 + Feasibility.Profile.cost (↑n) (min ((G * D / δ) ^ 2) (G ^ 2 / (μ * δ)))))
+Feasibility.MeasurableSolves.smooth_solves.{u_1} {n : ℕ} {L δ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω]
+  (ν : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (D : ℝ) (hL : 0 ≤ L) (hδ : 0 < δ) :
+  ∃ t,
+    (Feasibility.Free.ObservablePolicy (fun x => True) (fun x => Feasibility.Free.Plan.policy) fun x => t) ∧
+      Feasibility.Disclosure.Simulation.SolvesSmooth ν (fun x => Feasibility.Free.Plan.policy) (fun x => t)
+        ((Feasibility.Free.factor + 1) * (1 + Feasibility.Profile.cost (↑n) (D * √(L / δ)))) 0 L D δ
+Feasibility.MeasurableSolves.strong_smooth_solves.{u_1} {n : ℕ} {L μ δ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω]
+  (ν : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (D : ℝ) (hμ : 0 < μ)
+  (hr : 1 ≤ L / μ) (hδ : 0 < δ) :
+  ∃ t,
+    (Feasibility.Free.ObservablePolicy (fun x => True) (fun x => Feasibility.Free.Plan.policy) fun x => t) ∧
+      Feasibility.Disclosure.Simulation.SolvesSmooth ν (fun x => Feasibility.Free.Plan.policy) (fun x => t)
+        ((Feasibility.Free.factor + 1) * (1 + Feasibility.Profile.cost (min ↑n √(L / μ)) (D * √(L / δ)))) μ L D δ
+Feasibility.History.halt_tree {X A Y : Type} {allowed : X → Prop} (t : Feasibility.Free.Plan allowed A Y) (F : X → A)
+  (p : List A → X ⊕ Y) (h : List A) (hh : ∀ (l : List A), p (l ++ h) = t.action l.reverse) :
+  Feasibility.History.Halt F p h (Feasibility.Free.Plan.eval F t).1 (Feasibility.Free.Plan.eval F t).2
+Feasibility.History.toPolicy.{u_1} {X A : Type} {allowed : X → Prop} {Ω : Type u_1} [MeasurableSpace Ω]
+  [MeasurableSpace X] [MeasurableSpace A] {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν]
+  {cls : (X → A) → (X → Prop) → Prop} {Q : ℝ} (hq : Q ∈ Feasibility.History.budgets ν allowed cls) :
+  ∃ H P h,
+    ∀ {m S : ℕ} (O : Feasibility.Disclosure.Simulation.Oracle m S X A)
+      (θ : Feasibility.Disclosure.Simulation.World m S),
+      MeasurableSet {x | O.good θ x} →
+        (∃ good, cls (O.reply θ) good ∧ ∀ (x : X), good x → O.good θ x) →
+          Feasibility.Disclosure.Simulation.PerInput ν P h Q O θ
+Feasibility.History.compare.{u_1} {X A Y : Type} {allowed : X → Prop} {Ω : Type u_1} [MeasurableSpace Ω]
+  [MeasurableSpace X] [MeasurableSpace A] [MeasurableSpace Y] {ν : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure ν] [Inhabited X] [Inhabited A] {b v : ℝ} {cls : (X → A) → (Y → Prop) → Prop}
+  (hb : 0 < b) (hv : 0 ≤ v)
+  (up :
+    ∃ g,
+      Feasibility.MeasurableQuery.Strategy allowed g ∧
+        ∀ (F : X → A) (good : Y → Prop),
+          cls F good → good (g F).1 ∧ 1 + ↑(g F).2 ≤ Feasibility.Query.upper * (1 + Feasibility.Profile.cost b v))
+  (lo : ∀ Q ∈ Feasibility.History.budgets ν allowed cls, 1 + Feasibility.Profile.cost b v ≤ 1000000000000 * (1 + Q)) :
+  Feasibility.Minimax.matchesRate (Feasibility.History.budgets ν allowed cls) b v
+Feasibility.History.sepClass.good_measurable {n : ℕ} {D r : ℝ}
+  {O : Feasibility.Query.Space n → Option (Feasibility.Query.Space n)}
+  {good : Option (Feasibility.Query.Space n) → Prop} (hc : Feasibility.History.sepClass n D r O good) :
+  MeasurableSet {y | good y}
+Feasibility.History.lipClass.of_ball {n : ℕ} {D G δ μ : ℝ} {F : { x // ‖x‖ ≤ D } → ℝ × Feasibility.Query.Space n}
+  {f : Feasibility.Query.Space n → ℝ} {good : Feasibility.Query.Space n → Prop} {y : Feasibility.Query.Space n}
+  (hF : Measurable F)
+  (he :
+    ∀ (q : Feasibility.Query.Space n) (hq : ‖q‖ ≤ D),
+      (F ⟨q, hq⟩).1 = f q ∧ Feasibility.Reductions.Supports f D q (F ⟨q, hq⟩).2)
+  (hf : Feasibility.Reductions.Regular f G D) (hc : ConvexOn ℝ {x | ‖x‖ ≤ D} fun x => f x - μ / 2 * ‖x‖ ^ 2)
+  (hy : ‖y‖ ≤ D) (hm : ∀ (x : Feasibility.Query.Space n), ‖x‖ ≤ D → f y ≤ f x)
+  (hg : ∀ (x : Feasibility.Query.Space n), good x ↔ ‖x‖ ≤ D ∧ f x - f y ≤ δ) :
+  ∃ J, Feasibility.History.lipClass n μ G D δ J good ∧ ∀ (x : Feasibility.Query.Space n) (hx : ‖x‖ ≤ D), J x = F ⟨x, hx⟩
+Feasibility.History.lipClass.good_measurable {n : ℕ} {D G δ μ : ℝ}
+  {F : Feasibility.Query.Space n → ℝ × Feasibility.Query.Space n} {good : Feasibility.Query.Space n → Prop}
+  (h : Feasibility.History.lipClass n μ G D δ F good) : MeasurableSet {x | good x}
+Feasibility.History.smoothClass.of_function {n : ℕ} {D L μ δ : ℝ} {f : Feasibility.Query.Space n → ℝ}
+  {g : Feasibility.Query.Space n → Feasibility.Query.Space n} {y : Feasibility.Query.Space n} (hL : 0 ≤ L)
+  (hy : ‖y‖ ≤ D) (hm : ∀ (x : Feasibility.Query.Space n), f y ≤ f x)
+  (hc : ConvexOn ℝ Set.univ fun x => f x - μ / 2 * ‖x‖ ^ 2)
+  (hd : ∀ (x : Feasibility.Query.Space n), HasFDerivAt f ((innerSL ℝ) (g x)) x)
+  (hg : ∀ (x z : Feasibility.Query.Space n), ‖g x - g z‖ ≤ L * ‖x - z‖) :
+  Feasibility.History.smoothClass n μ L D δ (fun x => (f x, g x)) fun x => f x - f y ≤ δ
+Feasibility.History.smoothClass.good_measurable {n : ℕ} {D L μ δ : ℝ}
+  {F : Feasibility.Query.Space n → ℝ × Feasibility.Query.Space n} {good : Feasibility.Query.Space n → Prop}
+  (h : Feasibility.History.smoothClass n μ L D δ F good) : MeasurableSet {x | good x}
+Feasibility.History.separation.{u_1} {n : ℕ} {D r : ℝ} {Ω : Type u_1} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (hD : 0 ≤ D) (hr : 0 < r) :
+  Feasibility.Minimax.matchesRate (Feasibility.History.budgets ν (fun x => True) (Feasibility.History.sepClass n D r))
+    (↑n) (D ^ 2 / r ^ 2)
+Feasibility.History.lipschitz.{u_1} {n : ℕ} {D G δ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (hD : 0 ≤ D) (hG : 0 ≤ G) (hδ : 0 < δ) :
+  Feasibility.Minimax.matchesRate
+    (Feasibility.History.budgets ν (fun q => ‖q‖ ≤ D) (Feasibility.History.lipClass n 0 G D δ)) (↑n) ((G * D / δ) ^ 2)
+Feasibility.History.lipschitz_strong.{u_1} {n : ℕ} {D G δ μ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω]
+  (ν : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (hμ : 0 < μ) (hD : 0 < D)
+  (hd : μ * D ≤ G / 2) (hδ : 0 < δ) :
+  Feasibility.Minimax.matchesRate
+    (Feasibility.History.budgets ν (fun q => ‖q‖ ≤ D) (Feasibility.History.lipClass n μ G D δ)) (↑n)
+    (min ((G * D / δ) ^ 2) (G ^ 2 / (μ * δ)))
+Feasibility.History.smooth.{u_1} {n : ℕ} {D L δ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (hD : 0 ≤ D) (hL : 0 ≤ L) (hδ : 0 < δ) :
+  Feasibility.Minimax.matchesRate
+    (Feasibility.History.budgets ν (fun x => True) (Feasibility.History.smoothClass n 0 L D δ)) (↑n) (D * √(L / δ))
+Feasibility.History.smooth_strong.{u_1} {n : ℕ} {D L μ δ : ℝ} {Ω : Type u_1} [MeasurableSpace Ω]
+  (ν : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ν] (hn : 0 < n) (hD : 0 ≤ D) (hμ : 0 < μ)
+  (hr : 2 ≤ L / μ) (hδ : 0 < δ) :
+  Feasibility.Minimax.matchesRate
+    (Feasibility.History.budgets ν (fun x => True) (Feasibility.History.smoothClass n μ L D δ)) (min ↑n √(L / μ))
+    (D * √(L / δ))
+Feasibility.FixedReplay.measurable_replay.{u_1} {n : ℕ} {S : Type u_1} {z : Feasibility.BlockWitness.Vec n} {ε : ℝ}
+  {O : Feasibility.FixedReplay.Table (Feasibility.BlockWitness.Vec n)}
+  (f : S → Feasibility.FixedReplay.Action (Feasibility.BlockWitness.Vec n) S) (s : S) (he : 0 ≤ ε)
+  (hv : Feasibility.FixedReplay.Valid O z ε) :
+  ∃ U,
+    Feasibility.FixedReplay.Valid U z ε ∧
+      Feasibility.FixedReplay.BorelReply U ∧
+        ∀ (k : ℕ), Feasibility.FixedReplay.run f U s k = Feasibility.FixedReplay.run f O s k
+Feasibility.Survivors.Trial.PartialOp.borel_joint {a m D : ℕ} (ι : Type) [Fintype ι] (ha : 3 ≤ a) (hm : 1 ≤ m)
+  (hD : 2 ≤ D) (b : ℕ) :
+  ∃ c,
+    0 < c ∧
+      ∃ N,
+        ∀ n ≥ N,
+          ∀ (R ε : ℝ),
+            0 < R →
+              0 < ε →
+                ↑n ≤ Real.log (R / ε) →
+                  ∀ (lib : ι → Feasibility.Survivors.Trial.PartialOp a b m D) (K H : Type)
+                    (code : K → Feasibility.Survivors.Trial.PartialOp.Command n a b K H ι) (start : Option K × (H → ℝ)),
+                    let f := (Feasibility.Survivors.Trial.PartialOp.machine lib code).step;
+                    Feasibility.FixedReplay.BorelCorrect f start R ε →
+                      Feasibility.FixedReplay.BorelTerminates f start R ε →
+                        ∃ z O k w,
+                          Feasibility.Survivors.Trial.ScaleBox.Box n R ε z ∧
+                            Feasibility.FixedReplay.Valid O z ε ∧
+                              Feasibility.FixedReplay.BorelReply O ∧
+                                f (Feasibility.FixedReplay.run f O start k).1 =
+                                    Feasibility.FixedReplay.Action.output w ∧
+                                  ‖w - z‖ ≤ ε ∧
+                                    c * ↑n ^ 3 * Real.log (↑n * R / ε) ≤
+                                      ↑(Feasibility.FixedReplay.run f O start k).2.1 +
+                                        ↑n * ↑(Feasibility.FixedReplay.run f O start k).2.2
+Feasibility.Survivors.Trial.PartialOp.borel_high_precision {a m D : ℕ} (ι : Type) [Fintype ι] (ha : 3 ≤ a) (hm : 1 ≤ m)
+  (hD : 2 ≤ D) (b : ℕ) {A : ℝ} (hA : 0 < A) :
+  ∃ c,
+    0 < c ∧
+      ∃ c',
+        0 < c' ∧
+          ∃ N,
+            ∀ n ≥ N,
+              ∀ (R ε : ℝ),
+                0 < R →
+                  0 < ε →
+                    ↑n ≤ Real.log (R / ε) →
+                      ∀ (lib : ι → Feasibility.Survivors.Trial.PartialOp a b m D) (K H : Type)
+                        (code : K → Feasibility.Survivors.Trial.PartialOp.Command n a b K H ι)
+                        (start : Option K × (H → ℝ)),
+                        let f := (Feasibility.Survivors.Trial.PartialOp.machine lib code).step;
+                        Feasibility.FixedReplay.BorelCorrect f start R ε →
+                          Feasibility.FixedReplay.BorelTerminates f start R ε →
+                            Feasibility.FixedReplay.BorelBudget f start A R ε →
+                              ∃ z O k w,
+                                Feasibility.Survivors.Trial.ScaleBox.Box n R ε z ∧
+                                  Feasibility.FixedReplay.Valid O z ε ∧
+                                    Feasibility.FixedReplay.BorelReply O ∧
+                                      f (Feasibility.FixedReplay.run f O start k).1 =
+                                          Feasibility.FixedReplay.Action.output w ∧
+                                        ‖w - z‖ ≤ ε ∧
+                                          0 < (Feasibility.FixedReplay.run f O start k).2.2 ∧
+                                            c * ↑n ^ 3 * Real.log (↑n * R / ε) ≤
+                                                ↑(Feasibility.FixedReplay.run f O start k).2.1 ∧
+                                              c' * ↑n ^ 2 ≤
+                                                ↑(Feasibility.FixedReplay.run f O start k).2.1 /
+                                                  ↑(Feasibility.FixedReplay.run f O start k).2.2
